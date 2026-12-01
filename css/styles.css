@@ -313,6 +313,8 @@ main:focus { outline: none; }
 .ticker__grupo { display: flex; gap: 2.25rem; padding: .65rem 1.125rem; }
 .ticker li { white-space: nowrap; }
 .ticker b { margin-left: .35rem; font-weight: 500; color: #EEF2F7; }
+.ticker i { margin-left: .35rem; font-style: normal; color: #64748B; }
+.ticker__sello { padding-right: 1rem; border-right: 1px solid var(--on-navy-line); color: #CBD5E1; letter-spacing: .04em; text-transform: uppercase; }
 .ticker .is-alta { color: var(--teal-hi); }
 .ticker .is-baja { color: var(--red-hi); }
 @keyframes ticker { to { transform: translateX(-50%); } }
