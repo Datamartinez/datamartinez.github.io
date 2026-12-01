@@ -37,10 +37,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&family=Fira+Code:wght@400;500&display=swap">
   <!-- Cambia ?v= en cada publicación para que los navegadores descarguen la versión nueva -->
-  <link rel="stylesheet" href="css/styles.css?v=20261201b">
+  <link rel="stylesheet" href="css/styles.css?v=20261201c">
 
   <!-- Chart.js se carga desde main.js solo cuando la sección de proyectos se acerca a la pantalla. -->
-  <script src="js/main.js?v=20261201b" defer></script>
+  <script src="js/main.js?v=20261201c" defer></script>
 
   <script type="application/ld+json">
   {
@@ -111,38 +111,39 @@
         </ul>
       </nav>
     </div>
+    <!-- Cinta de datos: solo cifras propias ya publicadas en el sitio.
+         Vive en la cabecera fija para acompañar el scroll.
+         La segunda copia existe para que el desplazamiento sea continuo. -->
+    <div class="ticker" role="region" aria-label="Datos destacados">
+      <div class="ticker__track">
+        <ul class="ticker__grupo">
+          <li>Ministerio Verdad y Vida · ejecución ene–oct 2026</li>
+          <li>Ingresos <b class="is-alta">90,5 %</b></li>
+          <li>Gastos <b>93,0 %</b></li>
+          <li>Excedente <b class="is-baja">55,0 %</b></li>
+          <li>Servicios <b>6</b></li>
+          <li>Herramientas <b>Excel · Power BI · Python · SQL</b></li>
+          <li>Inglés <b>B2</b></li>
+          <li>Base <b>Antioquia, CO</b></li>
+        </ul>
+        <ul class="ticker__grupo" aria-hidden="true">
+          <li>Ministerio Verdad y Vida · ejecución ene–oct 2026</li>
+          <li>Ingresos <b class="is-alta">90,5 %</b></li>
+          <li>Gastos <b>93,0 %</b></li>
+          <li>Excedente <b class="is-baja">55,0 %</b></li>
+          <li>Servicios <b>6</b></li>
+          <li>Herramientas <b>Excel · Power BI · Python · SQL</b></li>
+          <li>Inglés <b>B2</b></li>
+          <li>Base <b>Antioquia, CO</b></li>
+        </ul>
+      </div>
+    </div>
   </header>
 
   <main id="contenido" tabindex="-1">
 
     <!-- ===================== 1. HERO ===================== -->
     <section class="hero" id="inicio" aria-labelledby="hero-nombre">
-      <!-- Cinta de datos: solo cifras propias ya publicadas en el sitio.
-           La segunda copia existe para que el desplazamiento sea continuo. -->
-      <div class="ticker" role="region" aria-label="Datos destacados">
-        <div class="ticker__track">
-          <ul class="ticker__grupo">
-            <li>Ministerio Verdad y Vida · ejecución ene–oct 2026</li>
-            <li>Ingresos <b class="is-alta">90,5 %</b></li>
-            <li>Gastos <b>93,0 %</b></li>
-            <li>Excedente <b class="is-baja">55,0 %</b></li>
-            <li>Servicios <b>6</b></li>
-            <li>Herramientas <b>Excel · Power BI · Python · SQL</b></li>
-            <li>Inglés <b>B2</b></li>
-            <li>Base <b>Antioquia, CO</b></li>
-          </ul>
-          <ul class="ticker__grupo" aria-hidden="true">
-            <li>Ministerio Verdad y Vida · ejecución ene–oct 2026</li>
-            <li>Ingresos <b class="is-alta">90,5 %</b></li>
-            <li>Gastos <b>93,0 %</b></li>
-            <li>Excedente <b class="is-baja">55,0 %</b></li>
-            <li>Servicios <b>6</b></li>
-            <li>Herramientas <b>Excel · Power BI · Python · SQL</b></li>
-            <li>Inglés <b>B2</b></li>
-            <li>Base <b>Antioquia, CO</b></li>
-          </ul>
-        </div>
-      </div>
       <div class="wrap hero__grid">
         <div class="hero__title">
           <h1 id="hero-nombre" data-bind="nombre">DaTa Martínez</h1>
