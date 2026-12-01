@@ -51,6 +51,8 @@
   --radius: 6px;
   --shadow: 0 1px 2px rgba(11, 18, 32, .05), 0 12px 32px -16px rgba(11, 18, 32, .18);
   --header: 4.25rem;
+  --ticker: 2.25rem;          /* Cinta de datos fija bajo el menú */
+  --top: calc(var(--header) + var(--ticker));
   --ease: cubic-bezier(.2, .7, .2, 1);
 }
 
@@ -60,7 +62,7 @@
 html {
   scroll-behavior: smooth;
   scrollbar-gutter: stable; /* Evita el salto al abrir el detalle */
-  scroll-padding-top: calc(var(--header) - 1px);
+  scroll-padding-top: calc(var(--top) - 1px);
   -webkit-text-size-adjust: 100%;
 }
 
@@ -190,7 +192,6 @@ main:focus { outline: none; }
   position: fixed;
   z-index: 40;
   inset: 0 0 auto;
-  height: var(--header);
   color: var(--white);
   border-bottom: 1px solid transparent;
   transition: background-color .3s, color .3s, border-color .3s;
@@ -210,7 +211,7 @@ main:focus { outline: none; }
 }
 .site-header.is-open { color: var(--white); background: var(--navy); border-color: var(--on-navy-line); }
 
-.site-header__inner { display: flex; align-items: center; justify-content: space-between; height: 100%; }
+.site-header__inner { display: flex; align-items: center; justify-content: space-between; height: var(--header); }
 .brand { font-weight: 700; font-size: 1.0625rem; letter-spacing: -.02em; text-decoration: none; }
 
 .menu-toggle {
@@ -231,7 +232,7 @@ main:focus { outline: none; }
 
 .nav {
   position: fixed;
-  inset: var(--header) 0 0;
+  inset: var(--top) 0 0;
   padding: 1.5rem var(--gutter);
   background: var(--navy);
   overflow-y: auto;
@@ -288,15 +289,19 @@ main:focus { outline: none; }
 
 /* 5. HERO ---------------------------------------------------------------- */
 .hero {
-  padding-top: var(--header);
+  padding-top: var(--top);
   padding-bottom: clamp(3rem, 5vw, 4.5rem);
   color: var(--white);
   background: var(--navy);
 }
 .hero__grid { display: grid; gap: clamp(2.25rem, 4vw, 3rem); padding-top: clamp(1.75rem, 4vw, 3rem); }
 
-/* Cinta de datos, estilo terminal: cifras en monoespaciada, desplazamiento lento */
+/* Cinta de datos, estilo terminal: cifras en monoespaciada, desplazamiento lento.
+   Vive dentro de la cabecera fija, así acompaña todo el scroll. */
 .ticker {
+  display: flex;
+  align-items: center;
+  height: var(--ticker);
   overflow: hidden;
   border-block: 1px solid var(--on-navy-line);
   background: #080E1A;
@@ -464,7 +469,7 @@ input[type="range"]:hover::-webkit-slider-thumb { transform: scale(1.15); }
 /* Portátiles de poca altura: los botones quedan visibles sin desplazarse */
 @media (min-width: 1080px) and (max-height: 800px) {
   :root { --fs-name: clamp(5rem, 8vw, 6.75rem); }
-  .hero { padding-top: calc(var(--header) + 1rem); }
+  .hero { padding-top: calc(var(--top) + 1rem); }
   .hero__grid { row-gap: 2rem; }
 }
 
@@ -829,7 +834,7 @@ input[type="range"]:hover::-webkit-slider-thumb { transform: scale(1.15); }
 
 @media (min-width: 1080px) {
   .path__grid { grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); column-gap: clamp(3rem, 6vw, 6.5rem); }
-  .path__head { position: sticky; top: calc(var(--header) + 3rem); align-self: start; }
+  .path__head { position: sticky; top: calc(var(--top) + 3rem); align-self: start; }
 }
 
 /* 9b. MIS SERVICIOS ---------------------------------------------------------------- */
