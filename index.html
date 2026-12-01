@@ -13,7 +13,7 @@
   <title>DaTa Martínez | Finanzas, datos y tecnología</title>
   <meta name="description" content="David Taborda Martínez, Administrador Financiero. Análisis financiero, planeación y análisis de datos con Excel, Power BI, Python y SQL.">
   <meta name="author" content="David Taborda Martínez (DaTa Martínez)">
-  <meta name="theme-color" content="#101827">
+  <meta name="theme-color" content="#0B1220">
 
   <!-- Open Graph
        Dirección del sitio: si compras un dominio propio, cámbiala aquí. -->
@@ -35,12 +35,12 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&family=Fira+Code:wght@400;500&display=swap">
   <!-- Cambia ?v= en cada publicación para que los navegadores descarguen la versión nueva -->
-  <link rel="stylesheet" href="css/styles.css?v=20261130a">
+  <link rel="stylesheet" href="css/styles.css?v=20261201b">
 
   <!-- Chart.js se carga desde main.js solo cuando la sección de proyectos se acerca a la pantalla. -->
-  <script src="js/main.js?v=20261130a" defer></script>
+  <script src="js/main.js?v=20261201b" defer></script>
 
   <script type="application/ld+json">
   {
@@ -117,6 +117,32 @@
 
     <!-- ===================== 1. HERO ===================== -->
     <section class="hero" id="inicio" aria-labelledby="hero-nombre">
+      <!-- Cinta de datos: solo cifras propias ya publicadas en el sitio.
+           La segunda copia existe para que el desplazamiento sea continuo. -->
+      <div class="ticker" role="region" aria-label="Datos destacados">
+        <div class="ticker__track">
+          <ul class="ticker__grupo">
+            <li>Ministerio Verdad y Vida · ejecución ene–oct 2026</li>
+            <li>Ingresos <b class="is-alta">90,5 %</b></li>
+            <li>Gastos <b>93,0 %</b></li>
+            <li>Excedente <b class="is-baja">55,0 %</b></li>
+            <li>Servicios <b>6</b></li>
+            <li>Herramientas <b>Excel · Power BI · Python · SQL</b></li>
+            <li>Inglés <b>B2</b></li>
+            <li>Base <b>Antioquia, CO</b></li>
+          </ul>
+          <ul class="ticker__grupo" aria-hidden="true">
+            <li>Ministerio Verdad y Vida · ejecución ene–oct 2026</li>
+            <li>Ingresos <b class="is-alta">90,5 %</b></li>
+            <li>Gastos <b>93,0 %</b></li>
+            <li>Excedente <b class="is-baja">55,0 %</b></li>
+            <li>Servicios <b>6</b></li>
+            <li>Herramientas <b>Excel · Power BI · Python · SQL</b></li>
+            <li>Inglés <b>B2</b></li>
+            <li>Base <b>Antioquia, CO</b></li>
+          </ul>
+        </div>
+      </div>
       <div class="wrap hero__grid">
         <div class="hero__title">
           <h1 id="hero-nombre" data-bind="nombre">DaTa Martínez</h1>
@@ -366,7 +392,7 @@
 
     <!-- ===================== 5. MIS SERVICIOS =====================
          Las tarjetas se generan desde SERVICIOS en js/main.js -->
-    <section class="section section--gray services" id="servicios" aria-labelledby="t-servicios">
+    <section class="section services" id="servicios" aria-labelledby="t-servicios">
       <div class="wrap">
         <div class="section__head" data-reveal>
           <h2 class="display" id="t-servicios">Mis servicios</h2>
