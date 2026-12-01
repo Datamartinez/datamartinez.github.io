@@ -595,7 +595,7 @@ function iniciarSimulador() {
     const hist = MODELO.historia.map((v, i) => `${x(i - 12).toFixed(1)},${y(v).toFixed(1)}`).join('L');
     s += `<path d="M${hist}" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"/>`;
     s += `<path d="M${linea(0).join('L')}" fill="none" stroke="#14B8A6" stroke-width="2.5"/>`;
-    s += `<circle cx="${x(0)}" cy="${y(100)}" r="4.5" fill="#FFFFFF" stroke="#101827" stroke-width="2"/>`;
+    s += `<circle cx="${x(0)}" cy="${y(100)}" r="4.5" fill="#FFFFFF" stroke="#0B1220" stroke-width="2"/>`;
 
     // Etiquetas finales, separadas al menos 15px
     const fin = [[Z90, 'P90'], [0, 'P50'], [-Z90, 'P10']].map(([z, t]) => ({ t, v: MODELO.valor(p, MODELO.meses, z) }));
@@ -612,7 +612,7 @@ function iniciarSimulador() {
       const puntos = cursor < 0 ? [MODELO.historia[cursor + 12]] : [Z90, 0, -Z90].map((z) => MODELO.valor(p, cursor, z));
       puntos.forEach((v, i) => {
         const color = cursor < 0 ? '#FFFFFF' : i === 1 ? '#14B8A6' : '#8FD9CF';
-        s += `<circle cx="${x(cursor)}" cy="${y(v)}" r="4" fill="${color}" stroke="#101827" stroke-width="2"/>`;
+        s += `<circle cx="${x(cursor)}" cy="${y(v)}" r="4" fill="${color}" stroke="#0B1220" stroke-width="2"/>`;
       });
     }
     capa.innerHTML = s;
@@ -698,7 +698,7 @@ function iniciarSimulador() {
    de datos equivalente y la configuración.
    ------------------------------------------------------------------------------- */
 const CHART_URL = 'https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js';
-const COLOR = { azul: '#1D4ED8', teal: '#0D9488', navy: '#101827', texto: '#475569', rejilla: '#E2E8F0' };
+const COLOR = { azul: '#1D4ED8', teal: '#0D9488', navy: '#0B1220', texto: '#475569', rejilla: '#E2E8F0' };
 const MESES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
 
 const DATOS = {
@@ -929,7 +929,7 @@ function fichaHTML(p) {
   return `${logo}<dl class="ficha">${fila('Cliente', esc(p.cliente || ''))}${fila('Rol', esc(p.rol || ''))}${fila('Periodo', periodo)}</dl>
     ${ind ? `<figure class="ficha__barras">
       <figcaption>${esc(ind.titulo)}</figcaption>
-      <dl>${ind.filas.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd><span class="ficha__pista"><span style="width:${Math.min(v, 100)}%"></span></span><b>${pct(v)}</b></dd></div>`).join('')}</dl>
+      <dl>${ind.filas.map(([k, v]) => `<div${v < 75 ? ' class="is-baja"' : ''}><dt>${esc(k)}</dt><dd><span class="ficha__pista"><span style="width:${Math.min(v, 100)}%"></span></span><b>${pct(v)}</b></dd></div>`).join('')}</dl>
       <p>100 % = lo presupuestado</p>
     </figure>`
     : p.ejes?.length ? `<ol class="ficha__ejes" aria-label="Ejes del trabajo">${p.ejes.map((e) => `<li>${esc(e)}</li>`).join('')}</ol>` : ''}`;
