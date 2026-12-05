@@ -1218,6 +1218,146 @@ function iniciarAnimaciones() {
   });
 }
 
+/* B9. DINAMISMO LIGADO AL SCROLL ---------------------------------------------------------
+   Tres efectos sin librerías. Con "reducir movimiento" todo queda en su estado final. */
+const limitar = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+
+// Un solo listener de scroll, con requestAnimationFrame, para todos los efectos
+const alScroll = (() => {
+  const tareas = [];
+  let pendiente = false;
+  const correr = () => { pendiente = false; tareas.forEach((t) => t()); };
+  const pedir = () => { if (!pendiente) { pendiente = true; requestAnimationFrame(correr); } };
+  window.addEventListener('scroll', pedir, { passive: true });
+  window.addEventListener('resize', pedir);
+  return (fn) => { tareas.push(fn); pedir(); };
+})();
+
+// A. "Sobre mí": las palabras se encienden a medida que el texto sube por la pantalla
+function iniciarLectura() {
+  const bloque = $('#sobre-mi .prose');
+  if (!bloque || sinMovimiento.matches) return;
+  $$('p:not(.about__name)', bloque).forEach((p) => {
+    p.innerHTML = p.textContent.split(/(\s+)/)
+      .map((w) => (/^\s+$/.test(w) || !w ? w : `<span class="palabra">${esc(w)}</span>`)).join('');
+  });
+  const palabras = $$('.palabra', bloque);
+  bloque.classList.add('is-lectura');
+  let encendidas = -1;
+
+  alScroll(() => {
+    const r = bloque.getBoundingClientRect();
+    const vh = window.innerHeight;
+    // Empieza cuando el bloque entra al 85 % de la pantalla y termina cuando su final llega al 60 %
+    const avance = limitar((vh * 0.85 - r.top) / (r.height + vh * 0.25));
+    const n = Math.round(avance * palabras.length);
+    if (n === encendidas) return;
+    encendidas = n;
+    palabras.forEach((w, i) => w.classList.toggle('is-on', i < n));
+  });
+}
+
+// B. Ficha del MVV: los porcentajes cuentan desde 0 y las barras crecen al aparecer
+function iniciarConteo() {
+  const fichas = $$('.ficha__barras');
+  if (!fichas.length || sinMovimiento.matches || !('IntersectionObserver' in window)) return;
+  const formato = (v) => v.toLocaleString('es-CO', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' %';
+
+  const contar = (b) => {
+    const meta = parseFloat(b.textContent.replace(',', '.'));
+    if (Number.isNaN(meta)) return;
+    const inicio = performance.now();
+    const paso = (t) => {
+      const k = limitar((t - inicio) / 1100);
+      b.textContent = formato(meta * (1 - Math.pow(1 - k, 3))); // Frena al final, como la barra
+      if (k < 1) requestAnimationFrame(paso);
+    };
+    b.textContent = formato(0);
+    requestAnimationFrame(paso);
+  };
+
+  const obs = new IntersectionObserver((entradas) => entradas.forEach((en) => {
+    if (!en.isIntersecting) return;
+    obs.unobserve(en.target);
+    en.target.classList.remove('por-contar');
+    $$('dd b', en.target).forEach(contar);
+  }), { threshold: 0.5 });
+
+  fichas.forEach((f) => {
+    if (f.closest('dialog')) return; // En el detalle las barras ya se ven al abrir
+    f.classList.add('por-contar');
+    obs.observe(f);
+  });
+}
+
+// C. Trayectoria: una línea tipo cotización se dibuja con el scroll y enciende cada hito
+function iniciarLineaTrayectoria() {
+  const lista = $('#linea-tiempo');
+  if (!lista || $('#trayectoria').hidden) return;
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg');
+  const trazo = document.createElementNS(NS, 'path');
+  svg.classList.add('timeline__linea');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.append(trazo);
+  let puntos = [];   // [x, y, largo acumulado]
+  let hitos = [];    // [entrada, y del punto]
+  let total = 0;
+
+  const construir = () => {
+    if (!lista.contains(svg)) lista.prepend(svg);
+    const entradas = $$('.entry', lista);
+    if (!entradas.length) return;
+    const alto = lista.offsetHeight;
+    svg.setAttribute('viewBox', `0 0 22 ${alto}`);
+    svg.style.height = `${alto}px`;
+    hitos = entradas.map((e) => [e, e.offsetTop + 13]);
+
+    // Zigzag determinista alrededor del eje, que pasa exacto por cada hito
+    puntos = [[11, 0]];
+    let semilla = 7;
+    const azar = () => { semilla = (semilla * 9301 + 49297) % 233280; return semilla / 233280; };
+    hitos.forEach(([, y]) => {
+      const desde = puntos.at(-1)[1];
+      const tramos = Math.max(1, Math.round((y - desde) / 22));
+      for (let s = 1; s < tramos; s++) puntos.push([11 + (azar() - 0.5) * 12, desde + ((y - desde) * s) / tramos]);
+      puntos.push([11, y]);
+    });
+    total = 0;
+    puntos = puntos.map(([x, y], i) => {
+      if (i) { const [px, py] = puntos[i - 1]; total += Math.hypot(x - px, y - py); }
+      return [x, y, total];
+    });
+    trazo.setAttribute('d', puntos.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`).join(''));
+    trazo.style.strokeDasharray = `${total}`;
+    actualizar();
+  };
+
+  const actualizar = () => {
+    if (!puntos.length) return;
+    let y = puntos.at(-1)[1];
+    if (!sinMovimiento.matches) {
+      // La punta de la línea va a la altura del 60 % de la pantalla
+      y = limitar(window.innerHeight * 0.6 - lista.getBoundingClientRect().top, 0, y);
+    }
+    const i = puntos.findIndex((p) => p[1] >= y);
+    let largo = total;
+    if (i > 0) {
+      const [, y0, l0] = puntos[i - 1];
+      const [, y1, l1] = puntos[i];
+      largo = l0 + (l1 - l0) * ((y - y0) / (y1 - y0 || 1));
+    } else if (i === 0) largo = 0;
+    trazo.style.strokeDashoffset = `${total - largo}`;
+    hitos.forEach(([e, hy]) => e.classList.toggle('is-alcanzado', y >= hy - 1));
+  };
+
+  // Se reconstruye al filtrar, al cargar imágenes o al cambiar el ancho
+  new ResizeObserver(construir).observe(lista);
+  new MutationObserver(() => { if (!lista.contains(svg)) construir(); }).observe(lista, { childList: true });
+  construir();
+  alScroll(() => actualizar());
+}
+
 aplicarDatos();
 iniciarWhatsApp();
 iniciarTicker();
@@ -1227,3 +1367,6 @@ iniciarNavegacion();
 iniciarSimulador();
 iniciarHabilidades();
 iniciarAnimaciones();
+iniciarLectura();
+iniciarConteo();
+iniciarLineaTrayectoria();
