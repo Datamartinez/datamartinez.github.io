@@ -37,10 +37,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&family=Fira+Code:wght@400;500&display=swap">
   <!-- Cambia ?v= en cada publicación para que los navegadores descarguen la versión nueva -->
-  <link rel="stylesheet" href="css/styles.css?v=20261204b">
+  <link rel="stylesheet" href="css/styles.css?v=20261204c">
 
   <!-- Chart.js se carga desde main.js solo cuando la sección de proyectos se acerca a la pantalla. -->
-  <script src="js/main.js?v=20261204b" defer></script>
+  <script src="js/main.js?v=20261204c" defer></script>
 
   <script type="application/ld+json">
   {
@@ -147,33 +147,44 @@
   <main id="contenido" tabindex="-1">
 
     <!-- ===================== 1. HERO ===================== -->
+    <!-- Portada 3D: main.js arma la espiral con las tarjetas de SERVICIOS
+         (mini-gráficos con datos simulados) y la hace girar con el tiempo y el scroll. -->
     <section class="hero" id="inicio" aria-labelledby="hero-nombre">
-      <div class="wrap hero__grid">
-        <div class="hero__title">
-          <h1 id="hero-nombre" data-bind="nombre">DaTa Martínez</h1>
-          <p class="hero__role">
-            <span>Financial Analyst</span><span>Financial Administrator</span><span>Data Analytics</span>
-          </p>
+      <div class="hero__escena" aria-hidden="true"><div class="hero__anillo" id="anillo"></div></div>
+      <div class="hero__velo" aria-hidden="true"></div>
+
+      <div class="hero__centro">
+        <h1 class="hero__kicker" id="hero-nombre"><span data-bind="nombre">DaTa Martínez</span> · Analista financiero</h1>
+        <p class="hero__frase" id="frase">
+          <span class="is-activa">Leo las <em>cifras</em>.</span>
+          <span>Mido lo que <em>importa</em>.</span>
+          <span>Llego a <em>decisiones</em>.</span>
+        </p>
+        <p class="hero__lead">Transformo datos financieros en información estratégica para optimizar recursos, identificar oportunidades y facilitar la toma de decisiones.</p>
+
+        <div class="hero__actions">
+          <a class="btn btn--primary" href="#proyectos">Ver proyectos <svg class="icon" aria-hidden="true"><use href="#i-arrow-down"/></svg></a>
+          <a class="btn btn--ghost" href="#servicios">Mis servicios</a>
+          <a class="btn btn--ghost" href="#contacto">Contactarme</a>
         </div>
 
-        <div class="hero__copy">
-          <p class="hero__lead">Transformo datos financieros en información estratégica para optimizar recursos, identificar oportunidades y facilitar la toma de decisiones.</p>
-          <p class="hero__text">Administrador Financiero. Actualmente soy Analista Financiero en la Gerencia de Proyectos Especiales de la Alcaldía de Bello, Antioquia. Trabajo con Excel, Power BI, Python y SQL.</p>
+        <ul class="hero__social">
+          <li><a data-link="linkedin" href="#contacto"><svg class="icon" aria-hidden="true"><use href="#i-linkedin"/></svg> LinkedIn</a></li>
+          <li><a data-link="github" href="#contacto"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg> GitHub</a></li>
+        </ul>
+      </div>
+    </section>
 
-          <div class="hero__actions">
-            <a class="btn btn--primary" href="#proyectos">Ver proyectos <svg class="icon" aria-hidden="true"><use href="#i-arrow-down"/></svg></a>
-            <a class="btn btn--ghost" href="#servicios">Mis servicios</a>
-            <a class="btn btn--ghost" href="#contacto">Contactarme</a>
-          </div>
-
-          <ul class="hero__social">
-            <li><a data-link="linkedin" href="#contacto"><svg class="icon" aria-hidden="true"><use href="#i-linkedin"/></svg> LinkedIn</a></li>
-            <li><a data-link="github" href="#contacto"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg> GitHub</a></li>
-          </ul>
+    <!-- ===================== 1b. SIMULADOR ===================== -->
+    <section class="lab" aria-labelledby="sim-titulo">
+      <div class="wrap lab__grid">
+        <div class="lab__intro" data-reveal>
+          <p class="lab__kicker">Pruébalo</p>
+          <p class="lab__text">Un modelo ilustrativo: mueve los controles y mira cómo cambian la proyección y la probabilidad de llegar a la meta.</p>
         </div>
 
         <!-- Simulador: abanico de escenarios dibujado en SVG desde main.js -->
-        <section class="sim" id="simulador" aria-labelledby="sim-titulo">
+        <div class="sim" id="simulador">
           <div class="sim__head">
             <h2 id="sim-titulo">Simulador de escenarios</h2>
             <p>Modelo ilustrativo, base 100, 24 meses</p>
@@ -194,7 +205,7 @@
             <label for="sim-m"><span>Meta <output id="out-m" for="sim-m">110</output></span>
               <input id="sim-m" type="range" min="100" max="150" step="1" value="110"></label>
           </div>
-        </section>
+        </div>
       </div>
     </section>
 
