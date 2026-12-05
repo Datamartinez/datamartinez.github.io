@@ -1457,22 +1457,7 @@ function iniciarMetodo() {
   const lista = $('.method ol');
   const pasos = lista ? $$('li', lista) : [];
   if (pasos.length < 2) return;
-  lista.classList.add('is-animado');
-  const tramos = pasos.length - 1;
-  let previo = '';
-  const grafico = crearGraficoMetodo(lista, pasos.length);
-
-  const pintar = (avance) => {
-    grafico(avance);
-    const pos = avance * tramos;
-    const estado = pasos.map((_, i) => (i < tramos ? Math.round(limitar(pos - i) * 100) : Number(avance > 0 && pos >= tramos))).join(',');
-    if (estado === previo) return;
-    previo = estado;
-    pasos.forEach((li, i) => {
-      if (i < tramos) li.style.setProperty('--fill', `${limitar(pos - i) * 100}%`);
-      li.classList.toggle('is-alcanzado', avance > 0 && pos >= i);
-    });
-  };
+  const pintar = crearGraficoMetodo(lista, $$('strong', lista).map((e) => e.textContent));
 
   if (sinMovimiento.matches) { pintar(1); return; }
   const bloque = lista.closest('.method');
@@ -1507,8 +1492,8 @@ function iniciarMetodo() {
 
 // Gráfico decorativo tipo cotización con tendencia alcista: la línea se dibuja con el scroll y
 // cada paso es un nodo sobre la curva. No representa datos reales (solo se ve en pantallas anchas).
-function crearGraficoMetodo(lista, nPasos) {
-  const NS = 'http://www.w3.org/2000/svg';
+function crearGraficoMetodo(lista, nombres) {
+  const nPasos = nombres.length;
   const AN = 1000;
   const AL = 220;
   const nodosY = [176, 126, 80, 38];
@@ -1548,7 +1533,7 @@ function crearGraficoMetodo(lista, nPasos) {
     <g clip-path="url(#mc-clip)"><path class="mc-area" d="${d}L${AN} ${AL}L0 ${AL}Z"/><path class="mc-linea" d="${d}"/></g>
   </svg>
   <span class="mc-precio"></span><span class="mc-cabeza"></span>
-  ${nodosY.slice(0, nPasos).map((y, i) => `<span class="mc-nodo" style="left:${(100 / 4) * i}%;--y:${((y / AL) * 100).toFixed(2)}%"></span>`).join('')}`;
+  ${nodosY.slice(0, nPasos).map((y, i) => `<span class="mc-nodo" style="left:${(100 / 4) * i}%;--y:${((y / AL) * 100).toFixed(2)}%"><b>${esc(nombres[i])}</b></span>`).join('')}`;
   lista.before(caja);
 
   const clip = $('#mc-clip rect', caja);
