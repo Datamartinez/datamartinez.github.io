@@ -54,7 +54,7 @@ const SITIO = {
 
    estado:     'profesional' (trabajo real para un cliente) | 'demostrativo' (datos
                simulados) | 'pendiente' | 'publicado'
-   grafico:    'margenes' | 'tablero' | 'regresion' | 'sensibilidad' | 'presupuesto' | ''
+   grafico:    'margenes' | 'financiacion' | 'regresion' | 'sensibilidad' | 'presupuesto' | ''
    imagen:     ruta de una captura; si existe, reemplaza al gráfico
    resultados: lista de hallazgos o aprendizajes reales. Si está vacía se
                muestra 'resultadoEsperado' identificado como tal.
@@ -158,22 +158,22 @@ const SERVICIOS = [
     grafico: 'margenes'
   },
   {
-    nombre: 'Tableros financieros en Power BI',
-    resumen: 'Tableros para seguir ingresos, gastos y resultados en una sola vista, con cifras conciliadas contra la fuente.',
-    paraQue: 'Reducir el tiempo entre el cierre del mes y la lectura de los resultados, con una sola versión de las cifras.',
-    herramientas: ['Power BI', 'SQL', 'Excel'],
+    nombre: 'Apalancamiento y estructura de financiación',
+    resumen: 'Comparo el costo efectivo y el riesgo de cada alternativa de financiación para decidir con cuál y en qué proporción conviene financiarse.',
+    paraQue: 'Elegir la fuente de financiación más conveniente y saber cuánta deuda puede sostener la organización sin poner en riesgo su flujo de caja.',
+    herramientas: ['Excel', 'Power BI', 'Python', 'SQL'],
     proceso: [
-      'Definición de indicadores y preguntas de quien usará el tablero.',
-      'Modelo de datos en estrella y tabla de calendario.',
-      'Medidas DAX para acumulados y variaciones.',
-      'Diseño de la vista y validación de cifras.'
+      'Levantamiento de las alternativas disponibles y sus condiciones: tasa, plazo, comisiones y garantías.',
+      'Cálculo del costo efectivo anual de cada una.',
+      'Análisis del apalancamiento y de la capacidad de pago frente al flujo de caja.',
+      'Comparación de alternativas y recomendación de la estructura.'
     ],
     entregables: [
-      'Tablero en Power BI con los indicadores acordados.',
-      'Modelo de datos y medidas DAX documentados.',
-      'Validación de las cifras contra la fuente.'
+      'Comparativo del costo efectivo anual de cada alternativa.',
+      'Análisis de endeudamiento y capacidad de pago.',
+      'Recomendación de la estructura de financiación, con sus supuestos.'
     ],
-    grafico: 'tablero'
+    grafico: 'financiacion'
   },
   {
     nombre: 'Presupuesto y control de ejecución',
@@ -723,14 +723,13 @@ function iniciarSimulador() {
    ------------------------------------------------------------------------------- */
 const CHART_URL = 'https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js';
 const COLOR = { azul: '#1D4ED8', teal: '#0D9488', navy: '#0B1220', texto: '#475569', rejilla: '#E2E8F0' };
-const MESES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
 
 const DATOS = {
   anios: ['Año 1', 'Año 2', 'Año 3', 'Año 4', 'Año 5'],
   operativo: [11.2, 12.6, 12.1, 14.3, 15.8],
   neto: [5.4, 6.3, 5.6, 7.7, 8.9],
-  ingresos: [92, 88, 97, 101, 99, 106, 110, 108, 113, 117, 115, 124],
-  gastos: [78, 77, 81, 83, 85, 86, 89, 92, 91, 94, 96, 99],
+  alternativas: ['Crédito', 'Leasing', 'Factoring', 'Socios'],
+  costo: [15.8, 13.9, 19.5, 22],
   dispersion: [[8, 41], [11, 46], [13, 44], [15, 53], [18, 51], [20, 60], [23, 57], [25, 66], [27, 63], [30, 72], [33, 69], [35, 78], [38, 74], [41, 85], [44, 82], [47, 91]],
   variables: ['Precio', 'Volumen', 'Costo variable', 'Tasa de descuento', 'Gasto fijo'],
   baja: [-38, -24, 21, 13, 8],
@@ -795,21 +794,20 @@ const GRAFICOS = {
     }
   },
 
-  tablero: {
-    titulo: 'Ingresos y gastos mensuales, millones (simulado)',
+  financiacion: {
+    titulo: 'Costo efectivo anual de cada alternativa, % (simulado)',
     kpis: () => {
-      const suma = (l) => l.reduce((a, b) => a + b, 0);
-      const i = suma(DATOS.ingresos);
-      const g = suma(DATOS.gastos);
-      return [['Ingresos', num(i)], ['Gastos', num(g)], ['Margen', `${num(((i - g) / i) * 100, 1)} %`]];
+      const min = Math.min(...DATOS.costo);
+      const max = Math.max(...DATOS.costo);
+      return [['Menor, %', num(min, 1)], ['Mayor, %', num(max, 1)], ['Brecha', num(max - min, 1)]];
     },
-    tabla: () => [['Mes', 'Ingresos', 'Gastos'], ...MESES.map((m, i) => [m, num(DATOS.ingresos[i]), num(DATOS.gastos[i])])],
+    tabla: () => [['Alternativa', 'Costo efectivo anual %'], ...DATOS.alternativas.map((a, i) => [a, num(DATOS.costo[i], 1)])],
     config: () => {
-      const serie = (label, data, color) => ({ label, data, backgroundColor: color, borderRadius: 3, categoryPercentage: 0.72, barPercentage: 0.88, maxBarThickness: 18 });
+      const menor = DATOS.costo.indexOf(Math.min(...DATOS.costo));
       return {
         type: 'bar',
-        data: { labels: MESES, datasets: [serie('Ingresos', DATOS.ingresos, COLOR.azul), serie('Gastos', DATOS.gastos, COLOR.teal)] },
-        options: conTooltip(opciones({ x: { grid: { display: false } }, y: { beginAtZero: true, ticks: { maxTicksLimit: 5 } } }), etiqueta(''))
+        data: { labels: DATOS.alternativas, datasets: [{ label: 'Costo efectivo anual', data: DATOS.costo, backgroundColor: DATOS.costo.map((_, i) => (i === menor ? COLOR.teal : COLOR.azul)), borderRadius: 3, barPercentage: 0.6, maxBarThickness: 44 }] },
+        options: conTooltip(opciones({ plugins: { legend: { display: false } }, x: { grid: { display: false } }, y: { beginAtZero: true, max: 25, ticks: { stepSize: 5, callback: (v) => `${v} %` } } }), etiqueta(' %'))
       };
     }
   },
@@ -1237,7 +1235,7 @@ const alScroll = (() => {
 // más tres frases que rotan en el centro. Los mini-gráficos son ilustrativos.
 const MINI = {
   margenes: '<line class="mg-eje" x1="0" y1="70" x2="200" y2="70"/><polyline class="mg-l1" points="4,52 44,46 84,48 124,34 164,26 196,18"/><polyline class="mg-l2" points="4,62 44,58 84,60 124,52 164,46 196,40"/>',
-  tablero: '<rect class="mg-b2" x="0" y="0" width="60" height="22" rx="3"/><rect class="mg-b2" x="68" y="0" width="60" height="22" rx="3"/><rect class="mg-b2" x="136" y="0" width="64" height="22" rx="3"/><rect class="mg-b1" x="6" y="44" width="16" height="26"/><rect class="mg-b1" x="32" y="36" width="16" height="34"/><rect class="mg-b1" x="58" y="48" width="16" height="22"/><rect class="mg-b1" x="84" y="30" width="16" height="40"/><polyline class="mg-l2" points="116,62 140,50 164,54 196,34"/>',
+  financiacion: '<line class="mg-eje" x1="0" y1="70" x2="200" y2="70"/><rect class="mg-b1" x="14" y="26" width="30" height="44"/><rect class="mg-b3" x="62" y="36" width="30" height="34"/><rect class="mg-b1" x="110" y="14" width="30" height="56"/><rect class="mg-b1" x="158" y="6" width="30" height="64"/>',
   presupuesto: '<line class="mg-eje" x1="0" y1="70" x2="200" y2="70"/><rect class="mg-b2" x="6" y="22" width="14" height="48"/><rect class="mg-b1" x="22" y="28" width="14" height="42"/><rect class="mg-b2" x="56" y="16" width="14" height="54"/><rect class="mg-b1" x="72" y="20" width="14" height="50"/><rect class="mg-b2" x="106" y="26" width="14" height="44"/><rect class="mg-b3" x="122" y="44" width="14" height="26"/><rect class="mg-b2" x="156" y="12" width="14" height="58"/><rect class="mg-b1" x="172" y="18" width="14" height="52"/>',
   sensibilidad: '<line class="mg-eje" x1="100" y1="0" x2="100" y2="72"/><rect class="mg-b3" x="40" y="4" width="60" height="12"/><rect class="mg-b1" x="100" y="4" width="64" height="12"/><rect class="mg-b3" x="58" y="22" width="42" height="12"/><rect class="mg-b1" x="100" y="22" width="46" height="12"/><rect class="mg-b3" x="74" y="40" width="26" height="12"/><rect class="mg-b1" x="100" y="40" width="30" height="12"/><rect class="mg-b3" x="88" y="58" width="12" height="12"/><rect class="mg-b1" x="100" y="58" width="14" height="12"/>',
   regresion: '<line class="mg-eje" x1="0" y1="70" x2="200" y2="70"/><circle class="mg-p" cx="14" cy="60" r="3"/><circle class="mg-p" cx="32" cy="54" r="3"/><circle class="mg-p" cx="48" cy="58" r="3"/><circle class="mg-p" cx="66" cy="44" r="3"/><circle class="mg-p" cx="84" cy="46" r="3"/><circle class="mg-p" cx="100" cy="36" r="3"/><circle class="mg-p" cx="122" cy="34" r="3"/><circle class="mg-p" cx="140" cy="24" r="3"/><circle class="mg-p" cx="160" cy="26" r="3"/><circle class="mg-p" cx="184" cy="14" r="3"/><line class="mg-l1" x1="6" y1="62" x2="194" y2="14"/>',
