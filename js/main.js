@@ -1449,6 +1449,35 @@ function iniciarLineaTrayectoria() {
   alScroll(() => actualizar());
 }
 
+// D. "Del dato a la decisión": la línea se llena de turquesa con el scroll y enciende cada paso
+function iniciarMetodo() {
+  const lista = $('.method ol');
+  const pasos = lista ? $$('li', lista) : [];
+  if (pasos.length < 2) return;
+  lista.classList.add('is-animado');
+  const tramos = pasos.length - 1;
+  let previo = '';
+
+  const pintar = (avance) => {
+    const pos = avance * tramos;
+    const estado = pasos.map((_, i) => (i < tramos ? Math.round(limitar(pos - i) * 100) : Number(avance > 0 && pos >= tramos))).join(',');
+    if (estado === previo) return;
+    previo = estado;
+    pasos.forEach((li, i) => {
+      if (i < tramos) li.style.setProperty('--fill', `${limitar(pos - i) * 100}%`);
+      li.classList.toggle('is-alcanzado', avance > 0 && pos >= i);
+    });
+  };
+
+  if (sinMovimiento.matches) { pintar(1); return; }
+  alScroll(() => {
+    const r = lista.getBoundingClientRect();
+    const vh = window.innerHeight;
+    // Arranca cuando la lista entra al 80 % de la pantalla y se completa poco después de pasar la mitad
+    pintar(limitar((vh * 0.8 - r.top) / (r.height * 0.9 + vh * 0.1)));
+  });
+}
+
 aplicarDatos();
 iniciarWhatsApp();
 iniciarTicker();
@@ -1462,3 +1491,4 @@ iniciarAnimaciones();
 iniciarLectura();
 iniciarConteo();
 iniciarLineaTrayectoria();
+iniciarMetodo();
