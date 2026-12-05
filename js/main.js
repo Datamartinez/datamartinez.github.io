@@ -1457,8 +1457,10 @@ function iniciarMetodo() {
   lista.classList.add('is-animado');
   const tramos = pasos.length - 1;
   let previo = '';
+  const grafico = crearGraficoMetodo(lista, pasos.length);
 
   const pintar = (avance) => {
+    grafico(avance);
     const pos = avance * tramos;
     const estado = pasos.map((_, i) => (i < tramos ? Math.round(limitar(pos - i) * 100) : Number(avance > 0 && pos >= tramos))).join(',');
     if (estado === previo) return;
@@ -1470,12 +1472,79 @@ function iniciarMetodo() {
   };
 
   if (sinMovimiento.matches) { pintar(1); return; }
+  const bloque = lista.closest('.method');
   alScroll(() => {
-    const r = lista.getBoundingClientRect();
+    const r = bloque.getBoundingClientRect();
     const vh = window.innerHeight;
-    // Arranca cuando la lista entra al 80 % de la pantalla y se completa poco después de pasar la mitad
-    pintar(limitar((vh * 0.8 - r.top) / (r.height * 0.9 + vh * 0.1)));
+    // Arranca cuando el bloque entra al 80 % de la pantalla y se completa poco después de pasar la mitad
+    pintar(limitar((vh * 0.8 - r.top - r.height * 0.15) / (r.height * 0.75 + vh * 0.1)));
   });
+}
+
+// Gráfico decorativo tipo cotización con tendencia alcista: la línea se dibuja con el scroll y
+// cada paso es un nodo sobre la curva. No representa datos reales (solo se ve en pantallas anchas).
+function crearGraficoMetodo(lista, nPasos) {
+  const NS = 'http://www.w3.org/2000/svg';
+  const AN = 1000;
+  const AL = 220;
+  const nodosY = [176, 126, 80, 38];
+  const ancla = [...nodosY.slice(0, nPasos).map((y, i) => [(AN / 4) * i, y]), [AN, 12]];
+
+  // Línea tipo mercado: sube en conjunto, con retrocesos pequeños y pasa exacto por cada nodo
+  let semilla = 11;
+  const azar = () => { semilla = (semilla * 9301 + 49297) % 233280; return semilla / 233280; };
+  const pts = [ancla[0]];
+  ancla.slice(1).forEach(([x, y]) => {
+    const [x0, y0] = pts.at(-1);
+    const n = Math.max(1, Math.round((x - x0) / 36));
+    for (let s = 1; s < n; s++) {
+      const t = s / n;
+      pts.push([x0 + (x - x0) * t, limitar(y0 + (y - y0) * t + (azar() - 0.5) * 30, 8, AL - 8)]);
+    }
+    pts.push([x, y]);
+  });
+  const yEn = (x) => {
+    const i = Math.max(1, pts.findIndex((p) => p[0] >= x));
+    const [xa, ya] = pts[i - 1];
+    const [xb, yb] = pts[i];
+    return ya + (yb - ya) * ((x - xa) / (xb - xa || 1));
+  };
+  const d = pts.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`).join('');
+
+  const caja = document.createElement('div');
+  caja.className = 'method__chart';
+  caja.setAttribute('aria-hidden', 'true');
+  caja.innerHTML = `<svg viewBox="0 0 ${AN} ${AL}" preserveAspectRatio="none">
+    <defs>
+      <linearGradient id="mc-grad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14B8A6" stop-opacity=".34"/><stop offset="1" stop-color="#14B8A6" stop-opacity="0"/></linearGradient>
+      <clipPath id="mc-clip" clipPathUnits="userSpaceOnUse"><rect x="0" y="0" width="0" height="${AL}"/></clipPath>
+    </defs>
+    <g class="mc-rejilla"><line x1="0" x2="${AN}" y1="55" y2="55"/><line x1="0" x2="${AN}" y1="110" y2="110"/><line x1="0" x2="${AN}" y1="165" y2="165"/></g>
+    <path class="mc-fantasma" d="${d}"/>
+    <g clip-path="url(#mc-clip)"><path class="mc-area" d="${d}L${AN} ${AL}L0 ${AL}Z"/><path class="mc-linea" d="${d}"/></g>
+  </svg>
+  <span class="mc-precio"></span><span class="mc-cabeza"></span>
+  ${nodosY.slice(0, nPasos).map((y, i) => `<span class="mc-nodo" style="left:${(100 / 4) * i}%;--y:${((y / AL) * 100).toFixed(2)}%"></span>`).join('')}`;
+  lista.before(caja);
+
+  const clip = $('#mc-clip rect', caja);
+  const cabeza = $('.mc-cabeza', caja);
+  const precio = $('.mc-precio', caja);
+  const nodos = $$('.mc-nodo', caja);
+  let previo = -1;
+
+  return (avance) => {
+    const x = Math.round(avance * AN * 2) / 2;
+    if (x === previo) return;
+    previo = x;
+    clip.setAttribute('width', x);
+    const arriba = `${((yEn(x) / AL) * 100).toFixed(2)}%`;
+    cabeza.style.left = precio.style.left = `${x / 10}%`;
+    cabeza.style.top = precio.style.top = arriba;
+    cabeza.classList.toggle('is-on', avance > 0);
+    precio.classList.toggle('is-on', avance > 0 && avance < 1);
+    nodos.forEach((n, i) => n.classList.toggle('is-on', avance > 0 && x >= (AN / 4) * i));
+  };
 }
 
 aplicarDatos();
