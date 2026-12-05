@@ -1233,6 +1233,99 @@ const alScroll = (() => {
   return (fn) => { tareas.push(fn); pedir(); };
 })();
 
+// Portada 3D: espiral de tarjetas de servicios que gira sola y con el scroll,
+// más tres frases que rotan en el centro. Los mini-gráficos son ilustrativos.
+const MINI = {
+  margenes: '<line class="mg-eje" x1="0" y1="70" x2="200" y2="70"/><polyline class="mg-l1" points="4,52 44,46 84,48 124,34 164,26 196,18"/><polyline class="mg-l2" points="4,62 44,58 84,60 124,52 164,46 196,40"/>',
+  tablero: '<rect class="mg-b2" x="0" y="0" width="60" height="22" rx="3"/><rect class="mg-b2" x="68" y="0" width="60" height="22" rx="3"/><rect class="mg-b2" x="136" y="0" width="64" height="22" rx="3"/><rect class="mg-b1" x="6" y="44" width="16" height="26"/><rect class="mg-b1" x="32" y="36" width="16" height="34"/><rect class="mg-b1" x="58" y="48" width="16" height="22"/><rect class="mg-b1" x="84" y="30" width="16" height="40"/><polyline class="mg-l2" points="116,62 140,50 164,54 196,34"/>',
+  presupuesto: '<line class="mg-eje" x1="0" y1="70" x2="200" y2="70"/><rect class="mg-b2" x="6" y="22" width="14" height="48"/><rect class="mg-b1" x="22" y="28" width="14" height="42"/><rect class="mg-b2" x="56" y="16" width="14" height="54"/><rect class="mg-b1" x="72" y="20" width="14" height="50"/><rect class="mg-b2" x="106" y="26" width="14" height="44"/><rect class="mg-b3" x="122" y="44" width="14" height="26"/><rect class="mg-b2" x="156" y="12" width="14" height="58"/><rect class="mg-b1" x="172" y="18" width="14" height="52"/>',
+  sensibilidad: '<line class="mg-eje" x1="100" y1="0" x2="100" y2="72"/><rect class="mg-b3" x="40" y="4" width="60" height="12"/><rect class="mg-b1" x="100" y="4" width="64" height="12"/><rect class="mg-b3" x="58" y="22" width="42" height="12"/><rect class="mg-b1" x="100" y="22" width="46" height="12"/><rect class="mg-b3" x="74" y="40" width="26" height="12"/><rect class="mg-b1" x="100" y="40" width="30" height="12"/><rect class="mg-b3" x="88" y="58" width="12" height="12"/><rect class="mg-b1" x="100" y="58" width="14" height="12"/>',
+  regresion: '<line class="mg-eje" x1="0" y1="70" x2="200" y2="70"/><circle class="mg-p" cx="14" cy="60" r="3"/><circle class="mg-p" cx="32" cy="54" r="3"/><circle class="mg-p" cx="48" cy="58" r="3"/><circle class="mg-p" cx="66" cy="44" r="3"/><circle class="mg-p" cx="84" cy="46" r="3"/><circle class="mg-p" cx="100" cy="36" r="3"/><circle class="mg-p" cx="122" cy="34" r="3"/><circle class="mg-p" cx="140" cy="24" r="3"/><circle class="mg-p" cx="160" cy="26" r="3"/><circle class="mg-p" cx="184" cy="14" r="3"/><line class="mg-l1" x1="6" y1="62" x2="194" y2="14"/>',
+  portafolio: '<line class="mg-eje" x1="0" y1="70" x2="200" y2="70"/><path class="mg-l1" d="M14 64 C 30 30, 70 14, 196 6"/><circle class="mg-p" cx="40" cy="54" r="3"/><circle class="mg-p" cx="70" cy="44" r="3"/><circle class="mg-p" cx="96" cy="40" r="3"/><circle class="mg-p" cx="120" cy="30" r="3"/><circle class="mg-p" cx="150" cy="34" r="3"/><circle class="mg-p" cx="176" cy="22" r="3"/>'
+};
+
+function iniciarPortada() {
+  const hero = $('#inicio');
+  const anillo = $('#anillo');
+  if (!hero || !anillo) return;
+  const movil = window.matchMedia('(max-width: 700px)');
+  const VUELTAS = 3;
+
+  const tarjetas = Array.from({ length: VUELTAS }, () => SERVICIOS).flat().map((s, i) => {
+    const el = document.createElement('div');
+    el.className = 'giro';
+    el.innerHTML = `<span class="giro__num">SERVICIO ${String((i % SERVICIOS.length) + 1).padStart(2, '0')}</span>
+      <h3>${esc(s.nombre)}</h3><svg viewBox="0 0 200 72" preserveAspectRatio="none">${MINI[s.grafico] || ''}</svg>
+      <p class="giro__pie">Ejemplo · datos simulados</p>`;
+    anillo.append(el);
+    return el;
+  });
+  const N = tarjetas.length;
+
+  let giroAuto = 0;
+  let ultimo = performance.now();
+  let visible = true;
+  let corriendo = false;
+
+  const pintar = (ahora = performance.now()) => {
+    const dt = Math.min(64, ahora - ultimo);
+    ultimo = ahora;
+    const quieto = sinMovimiento.matches;
+    if (!quieto) giroAuto += dt * 0.006; // ~6° por segundo
+    const giroScroll = quieto ? 0 : window.scrollY * 0.18;
+    const radio = movil.matches ? Math.min(window.innerWidth * 0.62, 260) : Math.min(window.innerWidth * 0.36, 560);
+    const paso = (Math.max(hero.offsetHeight, 640) * 1.15) / N; // La espiral ocupa algo más que la portada
+
+    tarjetas.forEach((el, i) => {
+      const a = (i * ((360 * VUELTAS) / N) + giroAuto + giroScroll) * (Math.PI / 180);
+      const x = Math.sin(a) * radio;
+      const z = Math.cos(a) * radio;
+      const y = (i - (N - 1) / 2) * paso;
+      const cerca = (z / radio + 1) / 2; // 0 atrás, 1 adelante
+      // Las de atrás giran media vuelta para mirar al frente (el cambio ocurre de canto)
+      const giro = ((z >= 0 ? a : a + Math.PI) * 180) / Math.PI;
+      // Las de adelante se desvanecen al cruzar el centro, para no tapar el texto
+      const lado = Math.min(1, Math.abs(x) / (radio * 0.6));
+      const opacidad = (0.1 + cerca * 0.9) * (z > 0 ? 0.15 + 0.85 * lado : 1);
+      el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, ${z.toFixed(1)}px) rotateY(${giro.toFixed(1)}deg)`;
+      el.style.opacity = opacidad.toFixed(2);
+      el.style.zIndex = Math.round(cerca * 100);
+    });
+  };
+
+  const bucle = (t) => {
+    if (!visible || document.hidden || sinMovimiento.matches) { corriendo = false; return; }
+    pintar(t);
+    requestAnimationFrame(bucle);
+  };
+  const arrancar = () => {
+    if (corriendo || !visible || sinMovimiento.matches) return;
+    corriendo = true;
+    ultimo = performance.now();
+    requestAnimationFrame(bucle);
+  };
+
+  // Solo se anima mientras la portada está en pantalla
+  new IntersectionObserver(([en]) => { visible = en.isIntersecting; arrancar(); }).observe(hero);
+  document.addEventListener('visibilitychange', arrancar);
+  window.addEventListener('resize', () => pintar());
+  pintar();
+  arrancar();
+
+  // Frases que rotan en el centro
+  const frases = $$('#frase span');
+  let actual = 0;
+  if (sinMovimiento.matches || frases.length < 2) return;
+  setInterval(() => {
+    if (document.hidden || !visible) return;
+    const sale = frases[actual];
+    actual = (actual + 1) % frases.length;
+    sale.classList.replace('is-activa', 'is-sale');
+    frases[actual].classList.remove('is-sale');
+    frases[actual].classList.add('is-activa');
+  }, 2800);
+}
+
 // A. "Sobre mí": las palabras se encienden a medida que el texto sube por la pantalla
 function iniciarLectura() {
   const bloque = $('#sobre-mi .prose');
@@ -1361,6 +1454,7 @@ function iniciarLineaTrayectoria() {
 aplicarDatos();
 iniciarWhatsApp();
 iniciarTicker();
+iniciarPortada();
 iniciarProyectos();
 iniciarTrayectoria();
 iniciarNavegacion();
