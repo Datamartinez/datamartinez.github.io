@@ -1261,6 +1261,7 @@ function iniciarPortada() {
   const N = tarjetas.length;
 
   let giroAuto = 0;
+  let giroScroll = 0; // Se acerca poco a poco al valor del scroll, para que el giro sea suave
   let ultimo = performance.now();
   let visible = true;
   let corriendo = false;
@@ -1270,7 +1271,9 @@ function iniciarPortada() {
     ultimo = ahora;
     const quieto = sinMovimiento.matches;
     if (!quieto) giroAuto += dt * 0.006; // ~6° por segundo
-    const giroScroll = quieto ? 0 : window.scrollY * 0.18;
+    // El scroll aporta ~0,055° por píxel (antes 0,18°), con suavizado de ~0,3 s
+    const metaScroll = quieto ? 0 : window.scrollY * 0.055;
+    giroScroll += (metaScroll - giroScroll) * (dt ? 1 - Math.exp(-dt / 300) : 0);
     const radio = movil.matches ? Math.min(window.innerWidth * 0.62, 260) : Math.min(window.innerWidth * 0.36, 560);
     const paso = (Math.max(hero.offsetHeight, 640) * 1.15) / N; // La espiral ocupa algo más que la portada
 
@@ -1473,11 +1476,32 @@ function iniciarMetodo() {
 
   if (sinMovimiento.matches) { pintar(1); return; }
   const bloque = lista.closest('.method');
+
+  // El avance persigue al scroll con suavizado y un tope de velocidad: la línea nunca salta
+  let meta = 0;
+  let actual = 0;
+  let corriendo = false;
+  let ultimo = 0;
+  const TOPE = 0.5; // fracción del recorrido por segundo (llenar todo tarda al menos 2 s)
+  const seguir = (t) => {
+    const dt = Math.min(64, t - ultimo) / 1000;
+    ultimo = t;
+    const paso = (meta - actual) * (1 - Math.exp(-dt * 3));
+    actual += Math.max(-TOPE * dt, Math.min(TOPE * dt, paso));
+    if (Math.abs(meta - actual) < 0.002) actual = meta;
+    pintar(actual);
+    if (actual !== meta && !document.hidden) requestAnimationFrame(seguir);
+    else corriendo = false;
+  };
   alScroll(() => {
     const r = bloque.getBoundingClientRect();
     const vh = window.innerHeight;
-    // Arranca cuando el bloque entra al 80 % de la pantalla y se completa poco después de pasar la mitad
-    pintar(limitar((vh * 0.8 - r.top - r.height * 0.15) / (r.height * 0.75 + vh * 0.1)));
+    // Arranca cuando el bloque entra al 85 % de la pantalla y se completa cerca del borde superior
+    meta = limitar((vh * 0.85 - r.top) / (vh * 0.9));
+    if (corriendo || meta === actual) return;
+    corriendo = true;
+    ultimo = performance.now();
+    requestAnimationFrame(seguir);
   });
 }
 
