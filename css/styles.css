@@ -312,8 +312,15 @@ main:focus { outline: none; }
 .ticker:hover .ticker__track { animation-play-state: paused; }
 .ticker__grupo { display: flex; gap: 2.25rem; padding: .65rem 1.125rem; }
 .ticker li { white-space: nowrap; }
-.ticker b { margin-left: .35rem; font-weight: 500; color: #EEF2F7; }
-.ticker i { margin-left: .35rem; font-style: normal; color: #64748B; }
+.ticker b { margin-left: .2rem; padding: .15rem .2rem; border-radius: 3px; font-weight: 500; color: #EEF2F7; }
+/* Destello tipo bolsa: el fondo se enciende y se apaga, la cifra no cambia */
+.ticker .is-destello { animation: destello 1.1s var(--ease); }
+.ticker .is-alta.is-destello { animation-name: destello-alta; }
+.ticker .is-baja.is-destello { animation-name: destello-baja; }
+@keyframes destello { 0%, 15% { background: rgba(238, 242, 247, .18); } 100% { background: transparent; } }
+@keyframes destello-alta { 0%, 15% { background: rgba(45, 212, 191, .28); } 100% { background: transparent; } }
+@keyframes destello-baja { 0%, 15% { background: rgba(248, 113, 113, .28); } 100% { background: transparent; } }
+.ticker i { margin-left: .35rem; padding: .15rem .2rem; border-radius: 3px; font-style: normal; color: #64748B; }
 .ticker__sello { padding-right: 1rem; border-right: 1px solid var(--on-navy-line); color: #CBD5E1; letter-spacing: .04em; text-transform: uppercase; }
 .ticker .is-alta { color: var(--teal-hi); }
 .ticker .is-baja { color: var(--red-hi); }
