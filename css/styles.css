@@ -578,6 +578,7 @@ input[type="range"]:hover::-webkit-slider-thumb { transform: scale(1.15); }
   border: 3px solid var(--blue);
   border-radius: 50%;
   background: var(--white);
+  transition: background .35s var(--ease), border-color .35s var(--ease), box-shadow .35s var(--ease);
 }
 .method li:last-child::before { background: var(--teal); border-color: var(--teal); }
 .method li:not(:last-child)::after {
@@ -585,10 +586,13 @@ input[type="range"]:hover::-webkit-slider-thumb { transform: scale(1.15); }
   position: absolute;
   top: 1.2rem;
   bottom: -2.2rem;
-  left: 6px;
-  width: 1px;
-  background: #94A3B8;
+  left: 5.5px;
+  width: 2px;
+  background: linear-gradient(to bottom, var(--teal) 0, var(--teal-hi) var(--fill, 0%), #CBD5E1 var(--fill, 0%));
 }
+/* Con scroll: cada paso se enciende al llegar la línea (sin JS o con reduced-motion queda como estaba) */
+.method ol.is-animado li:last-child:not(.is-alcanzado)::before { background: var(--white); border-color: var(--blue); }
+.method li.is-alcanzado::before { background: var(--teal); border-color: var(--teal); box-shadow: 0 0 0 5px rgba(20, 184, 166, .2); }
 .method strong { font-size: var(--fs-l); letter-spacing: -.01em; }
 .method p { margin-top: .25rem; color: var(--ink-2); }
 
@@ -596,7 +600,7 @@ input[type="range"]:hover::-webkit-slider-thumb { transform: scale(1.15); }
   .method ol { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; }
   .method li { padding: 2.1rem 2rem 0 0; }
   .method li::before { top: 0; }
-  .method li:not(:last-child)::after { inset: 6px 0 auto 13px; width: auto; height: 1px; }
+  .method li:not(:last-child)::after { inset: 5.5px 0 auto 13px; width: auto; height: 2px; background: linear-gradient(to right, var(--teal) 0, var(--teal-hi) var(--fill, 0%), #CBD5E1 var(--fill, 0%)); }
 }
 @media (min-width: 1080px) {
   .about__grid { grid-template-columns: minmax(0, 7fr) minmax(0, 4.4fr); column-gap: clamp(3rem, 6vw, 6.5rem); }
