@@ -299,7 +299,8 @@ main:focus { outline: none; }
   color: var(--white);
   background: var(--navy);
 }
-.hero__escena { position: absolute; inset: var(--top) 0 0; perspective: 1100px; perspective-origin: 50% 45%; }
+/* overflow: hidden recorta la espiral justo debajo del menú y la cinta */
+.hero__escena { position: absolute; inset: var(--top) 0 0; overflow: hidden; perspective: 1100px; perspective-origin: 50% 45%; }
 .hero__anillo { position: absolute; left: 50%; top: 50%; transform-style: preserve-3d; }
 .giro {
   --w: 15rem;
@@ -558,6 +559,7 @@ input[type="range"]:hover::-webkit-slider-thumb { transform: scale(1.15); }
 .prose .about__name { margin-bottom: -.35rem; font-size: var(--fs-xl); font-weight: 700; letter-spacing: -.02em; line-height: 1.25; color: var(--ink); }
 
 .questions, .method { margin-top: clamp(4rem, 8vw, 7rem); }
+.about--metodo .method { margin-top: 0; } /* Tras el simulador abre su propia sección */
 .questions h3, .method h3 { font-size: clamp(1.375rem, 1.2rem + .7vw, 1.75rem); }
 .questions__note { margin-top: .5rem; color: var(--ink-2); }
 /* Tarjetas: gráfico ilustrativo + pregunta + solución */
