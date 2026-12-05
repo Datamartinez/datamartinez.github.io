@@ -491,6 +491,9 @@ input[type="range"]:hover::-webkit-slider-thumb { transform: scale(1.15); }
 .about__photo:hover img { transform: scale(1.025); }
 
 /* Nombre completo antes de la presentación */
+/* Lectura guiada: main.js envuelve cada palabra y la enciende con el scroll */
+.prose.is-lectura .palabra { color: #CBD5E1; transition: color .35s var(--ease); }
+.prose.is-lectura .palabra.is-on { color: #334155; }
 .prose .about__name { margin-bottom: -.35rem; font-size: var(--fs-xl); font-weight: 700; letter-spacing: -.02em; line-height: 1.25; color: var(--ink); }
 
 .questions, .method { margin-top: clamp(4rem, 8vw, 7rem); }
@@ -773,6 +776,8 @@ input[type="range"]:hover::-webkit-slider-thumb { transform: scale(1.15); }
 .ficha__pista { flex: 1; height: .55rem; overflow: hidden; border-radius: 2px; background: var(--on-navy-line); }
 .ficha__pista span { display: block; height: 100%; border-radius: 0 2px 2px 0; background: var(--teal-hi); transform-origin: left; animation: barra 1.1s var(--ease) both; }
 @keyframes barra { from { transform: scaleX(0); } }
+/* Las barras esperan a que la ficha aparezca en pantalla (main.js quita .por-contar) */
+.ficha__barras.por-contar .ficha__pista span { animation-play-state: paused; }
 .ficha__barras p { margin-top: .7rem; font-size: .75rem; color: var(--on-navy-2); }
 
 .project--featured { grid-row: auto; grid-template-rows: none; }
@@ -822,6 +827,13 @@ input[type="range"]:hover::-webkit-slider-thumb { transform: scale(1.15); }
   background: var(--white); /* mismo fondo de la sección: tapa la línea */
 }
 .entry--pending::before { border-color: #94A3B8; }
+
+/* Línea tipo cotización: main.js la dibuja con el scroll y enciende cada hito */
+.timeline__linea { position: absolute; z-index: 0; top: 0; left: -4px; width: 22px; overflow: visible; pointer-events: none; }
+.timeline__linea path { fill: none; stroke: var(--teal); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.entry::before { z-index: 1; transition: background-color .35s var(--ease), box-shadow .35s var(--ease); }
+.entry.is-alcanzado::before { background: var(--blue); box-shadow: 0 0 0 5px rgba(29, 78, 216, .14); }
+.entry--pending.is-alcanzado::before { background: #94A3B8; box-shadow: none; }
 .entry__meta { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .75rem; font-size: var(--fs-s); color: var(--ink-2); }
 .entry__meta b { color: var(--ink); }
 .entry h3 { margin-top: .5rem; }
