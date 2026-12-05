@@ -37,10 +37,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&family=Fira+Code:wght@400;500&display=swap">
   <!-- Cambia ?v= en cada publicación para que los navegadores descarguen la versión nueva -->
-  <link rel="stylesheet" href="css/styles.css?v=20261204c">
+  <link rel="stylesheet" href="css/styles.css?v=20261204d">
 
   <!-- Chart.js se carga desde main.js solo cuando la sección de proyectos se acerca a la pantalla. -->
-  <script src="js/main.js?v=20261204c" defer></script>
+  <script src="js/main.js?v=20261204d" defer></script>
 
   <script type="application/ld+json">
   {
@@ -175,40 +175,6 @@
       </div>
     </section>
 
-    <!-- ===================== 1b. SIMULADOR ===================== -->
-    <section class="lab" aria-labelledby="sim-titulo">
-      <div class="wrap lab__grid">
-        <div class="lab__intro" data-reveal>
-          <p class="lab__kicker">Pruébalo</p>
-          <p class="lab__text">Un modelo ilustrativo: mueve los controles y mira cómo cambian la proyección y la probabilidad de llegar a la meta.</p>
-        </div>
-
-        <!-- Simulador: abanico de escenarios dibujado en SVG desde main.js -->
-        <div class="sim" id="simulador">
-          <div class="sim__head">
-            <h2 id="sim-titulo">Simulador de escenarios</h2>
-            <p>Modelo ilustrativo, base 100, 24 meses</p>
-          </div>
-
-          <div class="sim__plot" id="sim-plot"></div>
-
-          <div class="sim__read">
-            <p class="sim__prob"><span id="sim-prob">60 %</span> <small>probabilidad de alcanzar la meta</small></p>
-            <p class="sim__text" id="sim-texto" aria-live="polite">Mueve los controles para ver cómo cambia la proyección.</p>
-          </div>
-
-          <div class="sim__controls">
-            <label for="sim-g"><span>Crecimiento anual <output id="out-g" for="sim-g">8 %</output></span>
-              <input id="sim-g" type="range" min="0" max="20" step="1" value="8"></label>
-            <label for="sim-s"><span>Volatilidad <output id="out-s" for="sim-s">12 %</output></span>
-              <input id="sim-s" type="range" min="2" max="30" step="1" value="12"></label>
-            <label for="sim-m"><span>Meta <output id="out-m" for="sim-m">110</output></span>
-              <input id="sim-m" type="range" min="100" max="150" step="1" value="110"></label>
-          </div>
-        </div>
-      </div>
-    </section>
-
     <!-- ===================== 2. SOBRE MÍ ===================== -->
     <section class="section about" id="sobre-mi" aria-labelledby="t-sobre-mi">
       <div class="wrap">
@@ -312,9 +278,48 @@
             </li>
           </ul>
         </div>
+      </div>
+    </section>
 
+    <!-- ===================== 2b. SIMULADOR ===================== -->
+    <section class="lab" aria-labelledby="sim-titulo">
+      <div class="wrap lab__grid">
+        <div class="lab__intro" data-reveal>
+          <p class="lab__kicker">Pruébalo</p>
+          <p class="lab__text">Un modelo ilustrativo: mueve los controles y mira cómo cambian la proyección y la probabilidad de llegar a la meta.</p>
+        </div>
+
+        <!-- Simulador: abanico de escenarios dibujado en SVG desde main.js -->
+        <div class="sim" id="simulador">
+          <div class="sim__head">
+            <h2 id="sim-titulo">Simulador de escenarios</h2>
+            <p>Modelo ilustrativo, base 100, 24 meses</p>
+          </div>
+
+          <div class="sim__plot" id="sim-plot"></div>
+
+          <div class="sim__read">
+            <p class="sim__prob"><span id="sim-prob">60 %</span> <small>probabilidad de alcanzar la meta</small></p>
+            <p class="sim__text" id="sim-texto" aria-live="polite">Mueve los controles para ver cómo cambia la proyección.</p>
+          </div>
+
+          <div class="sim__controls">
+            <label for="sim-g"><span>Crecimiento anual <output id="out-g" for="sim-g">8 %</output></span>
+              <input id="sim-g" type="range" min="0" max="20" step="1" value="8"></label>
+            <label for="sim-s"><span>Volatilidad <output id="out-s" for="sim-s">12 %</output></span>
+              <input id="sim-s" type="range" min="2" max="30" step="1" value="12"></label>
+            <label for="sim-m"><span>Meta <output id="out-m" for="sim-m">110</output></span>
+              <input id="sim-m" type="range" min="100" max="150" step="1" value="110"></label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== 2c. DEL DATO A LA DECISIÓN ===================== -->
+    <section class="section about about--metodo" aria-labelledby="t-metodo">
+      <div class="wrap">
         <div class="method">
-          <h3 data-reveal>Del dato a la decisión</h3>
+          <h3 id="t-metodo" data-reveal>Del dato a la decisión</h3>
           <ol>
             <li data-reveal><strong>Preguntar</strong><p>Defino qué decisión está en juego y reviso los supuestos con pensamiento crítico.</p></li>
             <li data-reveal><strong>Preparar</strong><p>Reúno, depuro y organizo la información para que sea confiable y comparable.</p></li>
