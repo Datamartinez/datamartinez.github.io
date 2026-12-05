@@ -564,81 +564,55 @@ input[type="range"]:hover::-webkit-slider-thumb { transform: scale(1.15); }
 .method h3 { font-size: clamp(1.375rem, 1.2rem + .7vw, 1.75rem); }
 
 
-.method ol { display: grid; gap: 1.75rem; margin-top: 2rem; counter-reset: paso; }
-.method li { position: relative; padding-left: 2rem; counter-increment: paso; }
-/* La línea une los pasos: es una secuencia real */
-.method li::before {
-  content: "";
-  position: absolute;
-  z-index: 1;
-  top: .42rem;
-  left: 0;
-  width: 13px;
-  height: 13px;
-  border: 3px solid var(--blue);
-  border-radius: 50%;
-  background: var(--white);
-  transition: background .35s var(--ease), border-color .35s var(--ease), box-shadow .35s var(--ease);
-}
-.method li:last-child::before { background: var(--teal); border-color: var(--teal); }
-.method li:not(:last-child)::after {
-  content: "";
-  position: absolute;
-  top: 1.2rem;
-  bottom: -2.2rem;
-  left: 5.5px;
-  width: 2px;
-  background: linear-gradient(to bottom, var(--teal) 0, var(--teal-hi) var(--fill, 0%), #CBD5E1 var(--fill, 0%));
-}
-/* Con scroll: cada paso se enciende al llegar la línea (sin JS o con reduced-motion queda como estaba) */
-.method ol.is-animado li:last-child:not(.is-alcanzado)::before { background: var(--white); border-color: var(--blue); }
-.method li.is-alcanzado::before { background: var(--teal); border-color: var(--teal); box-shadow: 0 0 0 5px rgba(20, 184, 166, .2); }
+.method ol { display: grid; gap: 1.75rem; }
+.method li { position: relative; }
 .method strong { font-size: var(--fs-l); letter-spacing: -.01em; }
 .method p { margin-top: .25rem; color: var(--ink-2); }
 
 @keyframes mc-pulso { 0% { box-shadow: 0 0 0 0 rgba(20, 184, 166, .5); } 100% { box-shadow: 0 0 0 12px rgba(20, 184, 166, 0); } }
-.method__chart { display: none; }
+
+/* Gráfico de tendencia (decorativo): cada paso es un nodo sobre la curva. En celular los nombres van bajo cada nodo. */
+.method__chart { position: relative; height: clamp(7rem, 30vw, 9rem); margin: 1.75rem 6px 2.6rem; }
+.method__chart svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.mc-rejilla line { stroke: #CBD5E1; stroke-width: 1; stroke-dasharray: 3 5; vector-effect: non-scaling-stroke; }
+.mc-fantasma { fill: none; stroke: #CBD5E1; stroke-width: 1.5; stroke-dasharray: 2 5; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.mc-linea { fill: none; stroke: var(--teal); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.mc-area { fill: url(#mc-grad); stroke: none; }
+/* Línea de precio actual, como en una plataforma de trading */
+.mc-precio { position: absolute; right: 0; height: 0; border-top: 1px dashed var(--teal); opacity: 0; transition: opacity .3s; }
+.mc-precio.is-on { opacity: .55; }
+.mc-cabeza { position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: var(--teal); box-shadow: 0 0 0 4px rgba(20, 184, 166, .25); opacity: 0; transition: opacity .3s; }
+.mc-cabeza.is-on { opacity: 1; }
+.mc-nodo { position: absolute; top: 0; bottom: 0; width: 0; }
+.mc-nodo::before { content: ""; position: absolute; left: 0; top: var(--y); bottom: -.5rem; border-left: 1px dashed #94A3B8; opacity: .6; }
+.mc-nodo::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: var(--y);
+  width: 13px;
+  height: 13px;
+  box-sizing: border-box;
+  border: 3px solid var(--blue);
+  border-radius: 50%;
+  background: var(--white);
+  transform: translate(-50%, -50%);
+  transition: background .35s var(--ease), border-color .35s var(--ease), box-shadow .35s var(--ease);
+}
+.mc-nodo.is-on::after { background: var(--teal); border-color: var(--teal); box-shadow: 0 0 0 5px rgba(20, 184, 166, .2); }
+.mc-nodo.is-on::before { border-color: var(--teal); opacity: .8; }
+.mc-nodo b { position: absolute; top: 100%; left: -6px; margin-top: .6rem; font-size: .8125rem; font-weight: 700; letter-spacing: -.01em; white-space: nowrap; color: var(--ink-2); transition: color .35s var(--ease); }
+.mc-nodo.is-on b { color: var(--ink); }
+@media (prefers-reduced-motion: no-preference) {
+  .mc-cabeza.is-on { animation: mc-pulso 1.8s ease-out infinite; }
+}
 
 @media (min-width: 900px) {
-  .method__chart { display: block; }
-  .method ol { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; }
+  .method__chart { height: clamp(9rem, 15vw, 12rem); margin: 2rem 0 0 6px; }
+  .mc-nodo::before { bottom: -.9rem; }
+  .mc-nodo b { display: none; } /* En escritorio los nombres ya están en las columnas de abajo */
+  .method ol { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; margin-top: .5rem; }
   .method li { padding: 1.1rem 2rem 0 0; }
-  /* En pantallas anchas los pasos son nodos de un gráfico de tendencia (.method__chart) */
-  .method li::before, .method li:not(:last-child)::after { display: none; }
-  .method ol { margin-top: .5rem; }
-
-  .method__chart { position: relative; height: clamp(9rem, 15vw, 12rem); margin: 2rem 0 0 6px; }
-  .method__chart svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-  .mc-rejilla line { stroke: #CBD5E1; stroke-width: 1; stroke-dasharray: 3 5; vector-effect: non-scaling-stroke; }
-  .mc-fantasma { fill: none; stroke: #CBD5E1; stroke-width: 1.5; stroke-dasharray: 2 5; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
-  .mc-linea { fill: none; stroke: var(--teal); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
-  .mc-area { fill: url(#mc-grad); stroke: none; }
-  /* Línea de precio actual, como en una plataforma de trading */
-  .mc-precio { position: absolute; right: 0; height: 0; border-top: 1px dashed var(--teal); opacity: 0; transition: opacity .3s; }
-  .mc-precio.is-on { opacity: .55; }
-  .mc-cabeza { position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: var(--teal); box-shadow: 0 0 0 4px rgba(20, 184, 166, .25); opacity: 0; transition: opacity .3s; }
-  .mc-cabeza.is-on { opacity: 1; }
-  .mc-nodo { position: absolute; top: 0; bottom: 0; width: 0; }
-  .mc-nodo::before { content: ""; position: absolute; left: 0; top: var(--y); bottom: -.9rem; border-left: 1px dashed #94A3B8; opacity: .6; }
-  .mc-nodo::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    top: var(--y);
-    width: 13px;
-    height: 13px;
-    box-sizing: border-box;
-    border: 3px solid var(--blue);
-    border-radius: 50%;
-    background: var(--white);
-    transform: translate(-50%, -50%);
-    transition: background .35s var(--ease), border-color .35s var(--ease), box-shadow .35s var(--ease);
-  }
-  .mc-nodo.is-on::after { background: var(--teal); border-color: var(--teal); box-shadow: 0 0 0 5px rgba(20, 184, 166, .2); }
-  .mc-nodo.is-on::before { border-color: var(--teal); opacity: .8; }
-  @media (prefers-reduced-motion: no-preference) {
-    .mc-cabeza.is-on { animation: mc-pulso 1.8s ease-out infinite; }
-  }
 }
 @media (min-width: 1080px) {
   .about__grid { grid-template-columns: minmax(0, 7fr) minmax(0, 4.4fr); column-gap: clamp(3rem, 6vw, 6.5rem); }
