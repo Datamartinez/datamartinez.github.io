@@ -397,6 +397,30 @@ function iniciarWhatsApp() {
   if (numero) boton.href = `https://wa.me/${numero}?text=${encodeURIComponent(SITIO.whatsappMensaje || '')}`;
 }
 
+// Cinta de datos: cada cierto tiempo una cifra visible destella, como una
+// cotización que se refresca. Solo es un efecto visual; los valores no cambian.
+function iniciarTicker() {
+  const cinta = $('.ticker');
+  if (!cinta || sinMovimiento.matches) return;
+  const cifras = $$('.ticker b, .ticker i.is-alta');
+
+  setInterval(() => {
+    if (document.hidden || cinta.matches(':hover')) return;
+    const caja = cinta.getBoundingClientRect();
+    const visibles = cifras.filter((el) => {
+      const r = el.getBoundingClientRect();
+      return r.left > caja.left + 40 && r.right < caja.right - 40;
+    });
+    if (!visibles.length) return;
+    const el = visibles[Math.floor(Math.random() * visibles.length)];
+    el.classList.remove('is-destello');
+    void el.offsetWidth; // Reinicia la animación si se repite la misma cifra
+    el.classList.add('is-destello');
+  }, 1400);
+
+  cinta.addEventListener('animationend', (e) => e.target.classList.remove('is-destello'));
+}
+
 function aplicarDatos() {
   $$('[data-bind]').forEach((el) => { el.textContent = SITIO[el.dataset.bind]; });
   $('#anio').textContent = new Date().getFullYear();
@@ -1196,6 +1220,7 @@ function iniciarAnimaciones() {
 
 aplicarDatos();
 iniciarWhatsApp();
+iniciarTicker();
 iniciarProyectos();
 iniciarTrayectoria();
 iniciarNavegacion();
