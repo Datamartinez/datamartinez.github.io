@@ -212,7 +212,8 @@ main:focus { outline: none; }
 .site-header.is-open { color: var(--white); background: var(--navy); border-color: var(--on-navy-line); }
 
 .site-header__inner { display: flex; align-items: center; justify-content: space-between; height: var(--header); }
-.brand { font-weight: 700; font-size: 1.0625rem; letter-spacing: -.02em; text-decoration: none; }
+.brand { display: inline-flex; align-items: center; gap: .6rem; font-weight: 700; font-size: 1.0625rem; letter-spacing: -.02em; text-decoration: none; }
+.brand__logo { width: 1.75rem; height: 1.75rem; flex: none; border-radius: .4rem; box-shadow: 0 0 0 1px rgba(238,242,247,.14); }
 
 .menu-toggle {
   display: grid;
