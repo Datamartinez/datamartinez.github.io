@@ -1249,10 +1249,15 @@ function iniciarPortada() {
   const movil = window.matchMedia('(max-width: 700px)');
   const VUELTAS = 3;
 
-  const tarjetas = Array.from({ length: VUELTAS }, () => SERVICIOS).flat().map((s, i) => {
+  // Cada vuelta empieza dos servicios más adelante: las tarjetas que quedan una sobre otra son distintas
+  const total = SERVICIOS.length;
+  const desfase = Math.max(1, Math.floor(total / VUELTAS));
+  const tarjetas = Array.from({ length: total * VUELTAS }, (_, i) => {
+    const n = ((i % total) + Math.floor(i / total) * desfase) % total;
+    const s = SERVICIOS[n];
     const el = document.createElement('div');
     el.className = 'giro';
-    el.innerHTML = `<span class="giro__num">SERVICIO ${String((i % SERVICIOS.length) + 1).padStart(2, '0')}</span>
+    el.innerHTML = `<span class="giro__num">SERVICIO ${String(n + 1).padStart(2, '0')}</span>
       <h3>${esc(s.nombre)}</h3><svg viewBox="0 0 200 72" preserveAspectRatio="none">${MINI[s.grafico] || ''}</svg>
       <p class="giro__pie">Ejemplo · datos simulados</p>`;
     anillo.append(el);
