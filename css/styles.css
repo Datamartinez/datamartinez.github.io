@@ -549,9 +549,13 @@ input[type="range"]:hover::-webkit-slider-thumb { transform: scale(1.15); }
 .about__grid { display: grid; gap: clamp(2.5rem, 5vw, 4rem); }
 .prose { display: grid; gap: 1.15rem; max-width: 40rem; margin-top: clamp(1.75rem, 3vw, 2.75rem); font-size: var(--fs-l); color: #334155; }
 
-.about__photo { align-self: end; overflow: hidden; max-width: 30rem; border-radius: 10px; background: var(--navy); }
-.about__photo img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; transition: transform .8s var(--ease); }
-.about__photo:hover img { transform: scale(1.025); }
+/* La foto entra en 3D con el scroll y deja ver detrás un marco turquesa (main.js: iniciarSobreMi) */
+.about__photo { position: relative; isolation: isolate; align-self: end; max-width: 30rem; border-radius: 10px; --marco: 1; }
+.about__photo::before { content: ""; position: absolute; z-index: -1; inset: 0; border: 2px solid var(--teal); border-radius: 10px; opacity: var(--marco); transform: translate(calc(var(--marco) * clamp(10px, 1.4vw, 18px)), calc(var(--marco) * clamp(10px, 1.4vw, 18px))); }
+.about__photo img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 10px; background: var(--navy); }
+
+/* Palabras clave del título: el trazo avanza según --k (sin JS queda completo) */
+.clave { background: linear-gradient(var(--teal), var(--teal)) no-repeat 0 96% / calc(var(--k, 1) * 100%) .11em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 
 /* Nombre completo antes de la presentación */
 /* Lectura guiada: main.js envuelve cada palabra y la enciende con el scroll */
