@@ -252,25 +252,31 @@ const SERVICIOS = [
 ];
 
 /* A2c. INDICADORES DE COLOMBIA --------------------------------------------
-   Actualizar a mano cuando salga cada dato: valor, periodo y REVISADO.
+   Actualizar a mano cuando salga cada dato: valor, periodo y REVISADO, y también
+   anterior/comparado (el dato del periodo previo, que define el color).
+   mejorSi: 'baja' o 'sube', según qué movimiento se considera mejora.
    La TRM no va aquí: se consulta en vivo (ver cargarTRM).
    --------------------------------------------------------------------- */
 const REVISADO = '6 de diciembre de 2026';
 const INDICADORES = [
   {
     nombre: 'Inflación anual', valor: '6,30 %', periodo: 'Octubre de 2026', detalle: 'Variación del IPC en 12 meses',
+    anterior: '6,29 %', comparado: 'septiembre', mejorSi: 'baja',
     fuente: 'DANE', enlace: 'https://www.dane.gov.co/index.php/estadisticas-por-tema/precios-y-costos/indice-de-precios-al-consumidor-ipc'
   },
   {
     nombre: 'Tasa de interés', valor: '12,25 %', periodo: 'Decisión del 30 de octubre de 2026', detalle: 'Tasa de política monetaria',
+    anterior: '12,25 %', comparado: 'la decisión de septiembre', mejorSi: 'baja',
     fuente: 'Banco de la República', enlace: 'https://www.banrep.gov.co/es/comunicados-junta'
   },
   {
     nombre: 'Desempleo', valor: '8,4 %', periodo: 'Octubre de 2026', detalle: 'Tasa de desocupación nacional',
+    anterior: '8,0 %', comparado: 'septiembre', mejorSi: 'baja',
     fuente: 'DANE', enlace: 'https://www.dane.gov.co/index.php/estadisticas-por-tema/mercado-laboral/empleo-y-desempleo'
   },
   {
     nombre: 'Crecimiento del PIB', valor: '0,5 %', periodo: 'III trimestre de 2026, preliminar', detalle: 'Frente al mismo trimestre de 2025',
+    anterior: '3,6 %', comparado: 'el II trimestre', mejorSi: 'sube',
     fuente: 'DANE', enlace: 'https://www.dane.gov.co/index.php/estadisticas-por-tema/cuentas-nacionales/cuentas-nacionales-trimestrales/pib-informacion-tecnica'
   }
 ];
@@ -1429,9 +1435,18 @@ async function cargarTRM() {
 function iniciarIndicadores() {
   const lista = $('#lista-indicadores');
   if (!lista) return;
-  lista.innerHTML = INDICADORES.map((d) => `<li data-reveal>
+  const numero = (v) => parseFloat(v.replace(',', '.'));
+  // Verde si mejoró frente al periodo anterior, rojo si empeoró, gris si no cambió
+  const cambio = (d) => {
+    const dif = numero(d.valor) - numero(d.anterior);
+    if (!dif) return { clase: 'igual', texto: `= Sin cambio frente a ${d.comparado}` };
+    const mejora = (dif < 0) === (d.mejorSi === 'baja');
+    return { clase: mejora ? 'mejora' : 'empeora', texto: `${dif > 0 ? '▲ Subió' : '▼ Bajó'} frente a ${d.anterior} en ${d.comparado}` };
+  };
+  lista.innerHTML = INDICADORES.map((d) => ({ ...d, mov: cambio(d) })).map((d) => `<li data-reveal class="${d.mov.clase}">
       <h3>${esc(d.nombre)}</h3>
       <p class="macro__cifra">${esc(d.valor)}</p>
+      <p class="macro__mov">${esc(d.mov.texto)}</p>
       <p class="macro__periodo">${esc(d.periodo)}</p>
       <p class="macro__detalle">${esc(d.detalle)}</p>
       <a href="${esc(d.enlace)}" target="_blank" rel="noopener">Fuente: ${esc(d.fuente)}</a>
