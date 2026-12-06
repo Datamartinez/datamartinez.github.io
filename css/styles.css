@@ -622,6 +622,40 @@ input[type="range"]:hover::-webkit-slider-thumb { transform: scale(1.15); }
   .about__grid { grid-template-columns: minmax(0, 7fr) minmax(0, 4.4fr); column-gap: clamp(3rem, 6vw, 6.5rem); }
 }
 
+/* 6b. COLOMBIA EN CIFRAS ----------------------------------------------------- */
+.macro__grid { display: grid; gap: 1.25rem; }
+.macro__grid > * { min-width: 0; }
+.macro__trm { display: flex; flex-direction: column; gap: .75rem; padding: 1.5rem; border-radius: 10px; color: var(--white); background: var(--navy); }
+.macro__trm header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; }
+.macro__trm h3, .macro__lista h3 { font-size: .8125rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.macro__estado { display: inline-flex; align-items: center; gap: .45rem; font: 500 .75rem var(--mono); color: var(--on-navy-2); }
+.macro__estado.is-vivo { color: var(--teal-hi); }
+.macro__estado.is-vivo::before { content: ""; width: .5rem; height: .5rem; border-radius: 50%; background: var(--teal-hi); }
+.macro__valor { font: 500 clamp(2.25rem, 1.6rem + 2.4vw, 3.25rem)/1.15 var(--mono); letter-spacing: -.03em; }
+.macro__cambio { font: 500 .8125rem var(--mono); }
+.macro__cambio.sube { color: var(--teal-hi); }
+.macro__cambio.baja { color: var(--red-hi); }
+.macro__linea { display: block; width: 100%; height: 6rem; margin-top: auto; clip-path: inset(-4px calc((1 - var(--k, 1)) * 100%) -4px 0); }
+.macro__linea .linea { fill: none; stroke: var(--teal-hi); stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.macro__linea .area { fill: rgba(45, 212, 191, .14); }
+.macro__rango, .macro__pie { font-size: .75rem; color: var(--on-navy-2); }
+.macro__pie a { text-decoration: underline; text-underline-offset: 2px; }
+.macro__trm :focus-visible { outline-color: var(--teal-hi); }
+.macro__lista { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
+.macro__lista li { display: flex; flex-direction: column; gap: .35rem; padding: 1.25rem 1.1rem; border: 1px solid var(--line); border-radius: 10px; background: var(--white); }
+.macro__lista h3 { color: var(--ink-2); }
+.macro__cifra { font: 500 clamp(1.625rem, 1.2rem + 1.6vw, 2.5rem)/1.2 var(--mono); letter-spacing: -.03em; color: var(--ink); }
+.macro__periodo { font-size: var(--fs-s); font-weight: 600; }
+.macro__detalle { font-size: .8125rem; color: var(--ink-2); }
+.macro__lista a { margin-top: auto; padding-top: .5rem; font-size: .8125rem; font-weight: 600; color: var(--blue); }
+.macro__nota { margin-top: 1.25rem; font-size: .8125rem; color: var(--ink-2); }
+@media (prefers-reduced-motion: no-preference) {
+  .macro__estado.is-vivo::before { animation: mc-pulso 1.8s ease-out infinite; }
+}
+@media (min-width: 960px) {
+  .macro__grid { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
+}
+
 /* 7. HABILIDADES ------------------------------------------------------------ */
 .skills__grid { display: grid; gap: 1.25rem; }
 .skill-card {
