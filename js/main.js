@@ -251,6 +251,29 @@ const SERVICIOS = [
   }
 ];
 
+/* A2c. INDICADORES DE COLOMBIA --------------------------------------------
+   Actualizar a mano cuando salga cada dato: valor, periodo y REVISADO.
+   La TRM no va aquí: se consulta en vivo (ver cargarTRM).
+   --------------------------------------------------------------------- */
+const REVISADO = '6 de diciembre de 2026';
+const INDICADORES = [
+  {
+    nombre: 'Inflación anual', valor: '6,30 %', periodo: 'Octubre de 2026', detalle: 'Variación del IPC en 12 meses',
+    fuente: 'DANE', enlace: 'https://www.dane.gov.co/index.php/estadisticas-por-tema/precios-y-costos/indice-de-precios-al-consumidor-ipc'
+  },
+  {
+    nombre: 'Tasa de interés', valor: '12,25 %', periodo: 'Decisión del 30 de octubre de 2026', detalle: 'Tasa de política monetaria',
+    fuente: 'Banco de la República', enlace: 'https://www.banrep.gov.co/es/comunicados-junta'
+  },
+  {
+    nombre: 'Desempleo', valor: '8,4 %', periodo: 'Octubre de 2026', detalle: 'Tasa de desocupación nacional',
+    fuente: 'DANE', enlace: 'https://www.dane.gov.co/index.php/estadisticas-por-tema/mercado-laboral/empleo-y-desempleo'
+  },
+  {
+    nombre: 'Crecimiento del PIB', valor: '0,5 %', periodo: 'III trimestre de 2026, preliminar', detalle: 'Frente al mismo trimestre de 2025',
+    fuente: 'DANE', enlace: 'https://www.dane.gov.co/index.php/estadisticas-por-tema/cuentas-nacionales/cuentas-nacionales-trimestrales/pib-informacion-tecnica'
+  }
+];
 /* A3. TRAYECTORIA --------------------------------------------------------
    Escribe las entradas de la más reciente a la más antigua.
    tipo:      'experiencia' | 'formacion' | 'cursos' | 'investigacion'
@@ -1359,6 +1382,76 @@ function iniciarAnimaciones() {
   });
 }
 
+/* B8b. INDICADORES DE COLOMBIA ------------------------------------------------------------ */
+const TRM_URL = 'https://www.datos.gov.co/resource/32sa-8pi3.json?$order=vigenciadesde%20DESC&$limit=30';
+
+async function cargarTRM() {
+  const estado = $('#trm-estado');
+  const pesos = (v) => v.toLocaleString('es-CO', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const fecha = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+  try {
+    const respuesta = await fetch(TRM_URL, { signal: AbortSignal.timeout(10000) });
+    if (!respuesta.ok) throw new Error('TRM no disponible');
+    const filas = (await respuesta.json()).map((f) => ({ valor: Number(f.valor), desde: f.vigenciadesde.slice(0, 10), hasta: f.vigenciahasta.slice(0, 10) })).filter((f) => f.valor > 0);
+    // Fecha de hoy en Colombia: la fuente puede traer ya la TRM de mañana
+    const hoy = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Bogota' }).format(new Date());
+    const i = Math.max(0, filas.findIndex((f) => f.desde <= hoy));
+    const actual = filas[i];
+    const previo = filas[i + 1];
+    if (!actual || !previo) throw new Error('TRM incompleta');
+
+    const alDia = actual.hasta >= hoy;
+    estado.textContent = alDia ? 'En vivo' : 'Último dato disponible';
+    estado.classList.toggle('is-vivo', alDia);
+    $('#trm-valor').textContent = `$ ${pesos(actual.valor)}`;
+    const dif = actual.valor - previo.valor;
+    const cambio = $('#trm-cambio');
+    cambio.textContent = `${dif >= 0 ? '▲' : '▼'} ${pesos(Math.abs(dif))} (${pesos(Math.abs(dif / previo.valor) * 100)} %) frente al registro anterior`;
+    cambio.className = `macro__cambio ${dif >= 0 ? 'sube' : 'baja'}`;
+    $('#trm-vigencia').textContent = actual.desde === actual.hasta ? `Vigente el ${fecha(actual.desde)}.` : `Vigente del ${fecha(actual.desde)} al ${fecha(actual.hasta)}.`;
+
+    const serie = filas.slice(i).reverse();
+    const valores = serie.map((f) => f.valor);
+    const min = Math.min(...valores);
+    const max = Math.max(...valores);
+    const linea = valores.map((v, k) => `${k ? 'L' : 'M'}${((k / (valores.length - 1)) * 300).toFixed(1)} ${(74 - ((v - min) / (max - min || 1)) * 68).toFixed(1)}`).join('');
+    const svg = $('#trm-linea');
+    svg.innerHTML = `<path class="area" d="${linea}L300 80L0 80Z"/><path class="linea" d="${linea}"/>`;
+    const rango = `Últimos ${valores.length} registros: mínimo $ ${pesos(min)}, máximo $ ${pesos(max)}`;
+    svg.setAttribute('aria-label', `Evolución de la TRM. ${rango}.`);
+    $('#trm-rango').textContent = rango;
+  } catch {
+    estado.textContent = 'No disponible';
+    $('#trm-vigencia').textContent = 'No se pudo consultar la TRM en este momento. Fuente:';
+  }
+}
+
+function iniciarIndicadores() {
+  const lista = $('#lista-indicadores');
+  if (!lista) return;
+  lista.innerHTML = INDICADORES.map((d) => `<li data-reveal>
+      <h3>${esc(d.nombre)}</h3>
+      <p class="macro__cifra">${esc(d.valor)}</p>
+      <p class="macro__periodo">${esc(d.periodo)}</p>
+      <p class="macro__detalle">${esc(d.detalle)}</p>
+      <a href="${esc(d.enlace)}" target="_blank" rel="noopener">Fuente: ${esc(d.fuente)}</a>
+    </li>`).join('');
+  $('#macro-revisado').textContent = REVISADO;
+  cargarTRM();
+}
+
+// La línea de la TRM se descubre al ritmo del scroll, como el resto del sitio
+function iniciarLineaTRM() {
+  const svg = $('#trm-linea');
+  if (!svg || sinMovimiento.matches) return;
+  const mover = seguidorSuave((k) => svg.style.setProperty('--k', k.toFixed(3)), 0.8, 4);
+  svg.style.setProperty('--k', 0);
+  alScroll(() => {
+    const vh = window.innerHeight;
+    mover(limitar((vh * 0.95 - svg.getBoundingClientRect().top) / (vh * 0.3)));
+  });
+}
+
 /* B9. DINAMISMO LIGADO AL SCROLL ---------------------------------------------------------
    Tres efectos sin librerías. Con "reducir movimiento" todo queda en su estado final. */
 const limitar = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -1776,6 +1869,7 @@ iniciarWhatsApp();
 iniciarTicker();
 iniciarPortada();
 iniciarProyectos();
+iniciarIndicadores();
 iniciarTrayectoria();
 iniciarNavegacion();
 iniciarSimulador();
@@ -1786,3 +1880,4 @@ iniciarSobreMi();
 iniciarProyectosVivos();
 iniciarLineaTrayectoria();
 iniciarMetodo();
+iniciarLineaTRM();
