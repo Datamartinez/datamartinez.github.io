@@ -788,8 +788,6 @@ input[type="range"]:hover::-webkit-slider-thumb { transform: scale(1.15); }
 .ficha__pista { flex: 1; height: .55rem; overflow: hidden; border-radius: 2px; background: var(--on-navy-line); }
 .ficha__pista span { display: block; height: 100%; border-radius: 0 2px 2px 0; background: var(--teal-hi); transform-origin: left; animation: barra 1.1s var(--ease) both; }
 @keyframes barra { from { transform: scaleX(0); } }
-/* Las barras esperan a que la ficha aparezca en pantalla (main.js quita .por-contar) */
-.ficha__barras.por-contar .ficha__pista span { animation-play-state: paused; }
 .ficha__barras p { margin-top: .7rem; font-size: .75rem; color: var(--on-navy-2); }
 
 .project--featured { grid-row: auto; grid-template-rows: none; }
