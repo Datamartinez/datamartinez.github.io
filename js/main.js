@@ -1021,16 +1021,45 @@ function observarGraficos(contenedor) {
   $$('canvas', contenedor).forEach((c) => obs.observe(c));
 }
 
-// "Mis servicios" con vida: el gráfico se construye cuando de verdad se ve, se repite al pasar el
-// mouse y la tarjeta se inclina un poco en 3D siguiendo el cursor.
-const REVELAR = { // Descubre líneas y puntos de izquierda a derecha, dejando quietos los ejes
+// Persigue un valor de 0 a 1 con suavizado y tope de velocidad: lo ligado al scroll nunca salta
+function seguidorSuave(pintar, tope, rapidez) {
+  let meta = 0;
+  let actual = 0;
+  let corriendo = false;
+  let ultimo = 0;
+  const seguir = (t) => {
+    const dt = Math.max(0, Math.min(64, t - ultimo)) / 1000;
+    ultimo = Math.max(ultimo, t);
+    const paso = (meta - actual) * (1 - Math.exp(-dt * rapidez));
+    actual += Math.max(-tope * dt, Math.min(tope * dt, paso));
+    if (Math.abs(meta - actual) < 0.002) actual = meta;
+    pintar(actual);
+    if (actual !== meta && !document.hidden) requestAnimationFrame(seguir);
+    else corriendo = false;
+  };
+  return (nueva) => {
+    meta = nueva;
+    if (corriendo || meta === actual) return;
+    corriendo = true;
+    ultimo = performance.now();
+    requestAnimationFrame(seguir);
+  };
+}
+
+// "Mis servicios" con vida, al ritmo del scroll: cada gráfico se construye a medida que bajas y su
+// tarjeta se endereza en 3D. Con mouse, además, se inclina siguiendo el cursor y puede redibujarse.
+const REVELAR = { // Descubre los datos según c.$avance, dejando quietos ejes y leyenda
   id: 'revelar',
   beforeDatasetsDraw(c) {
-    if (c.$avance === undefined || c.$avance >= 1) return;
+    const k = c.$avance ?? 0;
+    if (k >= 1) return;
     const a = c.chartArea;
     c.ctx.save();
     c.ctx.beginPath();
-    c.ctx.rect(a.left - 8, a.top - 8, (a.width + 16) * c.$avance, a.height + 16);
+    if (c.$vertical) { // Barras verticales: crecen desde la base
+      const alto = (a.height + 8) * k;
+      c.ctx.rect(a.left - 8, a.bottom - alto, a.width + 16, alto);
+    } else c.ctx.rect(a.left - 8, a.top - 8, (a.width + 16) * k, a.height + 16);
     c.ctx.clip();
     c.$recortado = true;
   },
@@ -1039,42 +1068,33 @@ const REVELAR = { // Descubre líneas y puntos de izquierda a derecha, dejando q
   }
 };
 
-function descubrir(chart, duracion = 1300) {
+function descubrir(chart, duracion, alTerminar) {
   const inicio = performance.now();
-  chart.$avance = 0;
   const paso = (t) => {
     if (!chart.canvas?.isConnected) return;
     const k = Math.min(1, Math.max(0, (t - inicio) / duracion));
     chart.$avance = 1 - (1 - k) ** 3;
     chart.draw();
     if (k < 1) requestAnimationFrame(paso);
+    else alTerminar();
   };
+  chart.$avance = 0;
   chart.draw();
   requestAnimationFrame(paso);
 }
 
-async function animarGrafico(canvas) {
-  if (canvas.$animando) return;
-  canvas.$animando = true;
-  setTimeout(() => { canvas.$animando = false; }, 1500);
+async function crearGraficoServicio(tarjeta) {
+  const { canvas } = tarjeta;
   try {
     const Chart = await cargarChart();
-    if (!canvas.isConnected) return;
-    let chart = Chart.getChart(canvas);
-    if (chart) {
-      if (chart.config.type === 'bar') { chart.reset(); chart.update(); } else descubrir(chart);
-      return;
-    }
+    if (!canvas.isConnected || Chart.getChart(canvas)) return;
     const config = GRAFICOS[canvas.dataset.grafico].config();
-    if (config.type === 'bar') {
-      config.options.animation = { duration: 1200, easing: 'easeOutQuart' };
-      chart = new Chart(canvas, config);
-    } else {
-      config.options.animation = false;
-      config.plugins = [REVELAR];
-      chart = new Chart(canvas, config);
-      descubrir(chart);
-    }
+    config.options.animation = false;
+    config.plugins = [REVELAR];
+    tarjeta.chart = new Chart(canvas, config);
+    tarjeta.chart.$vertical = config.type === 'bar' && config.options.indexAxis !== 'y';
+    tarjeta.chart.$avance = tarjeta.p;
+    tarjeta.chart.draw();
   } catch {
     const caja = canvas.parentElement;
     caja.classList.add('chart-box--fallback');
@@ -1085,39 +1105,62 @@ async function animarGrafico(canvas) {
 function iniciarServiciosVivos(contenedor) {
   if (sinMovimiento.matches) { observarGraficos(contenedor); return; }
 
-  // La librería se descarga antes; el dibujo espera a que el gráfico esté a la vista
-  const antes = new IntersectionObserver(([en]) => {
-    if (!en.isIntersecting) return;
-    antes.disconnect();
-    cargarChart().catch(() => {});
-  }, { rootMargin: '600px 0px' });
-  antes.observe(contenedor);
+  const INCLINA = 4; // grados como máximo con el mouse
+  let ultimoScroll = 0;
+  window.addEventListener('scroll', () => { ultimoScroll = performance.now(); }, { passive: true });
 
-  const aLaVista = new IntersectionObserver((entradas) => {
-    entradas
-      .filter((en) => en.isIntersecting)
-      .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top || a.boundingClientRect.left - b.boundingClientRect.left)
-      .forEach((en, orden) => {
-        aLaVista.unobserve(en.target);
-        setTimeout(() => animarGrafico(en.target), orden * 280); // Una tarjeta tras otra
-      });
-  }, { threshold: 0.45 });
-  $$('canvas', contenedor).forEach((c) => aLaVista.observe(c));
+  const tarjetas = $$('.service', contenedor).map((el) => {
+    const t = { el, canvas: $('canvas', el), chart: null, p: 0, mx: 0, my: 0, repitiendo: false };
+    const colocar = () => {
+      const falta = 1 - t.p;
+      const conMouse = t.mx !== 0 || t.my !== 0;
+      el.style.transform = falta < 0.001 && !conMouse ? ''
+        : `perspective(1000px) translateY(${(falta * 48 - (conMouse ? 4 : 0)).toFixed(1)}px) rotateX(${(falta * 10 - t.my * INCLINA * 2).toFixed(2)}deg) rotateY(${(t.mx * INCLINA * 2).toFixed(2)}deg)`;
+    };
+    const dibujar = () => {
+      if (!t.chart || t.repitiendo) return;
+      t.chart.$avance = t.p;
+      t.chart.draw();
+    };
+    t.mover = seguidorSuave((p) => { t.p = p; colocar(); dibujar(); }, 1.1, 5);
+    colocar();
 
-  const INCLINA = 4; // grados como máximo: sutil
-  $$('.service', contenedor).forEach((tarjeta) => {
-    const canvas = $('canvas', tarjeta);
-    tarjeta.addEventListener('pointerenter', (e) => {
-      if (e.pointerType === 'mouse' && canvas && window.Chart?.getChart(canvas)) animarGrafico(canvas);
+    el.addEventListener('pointerenter', (e) => {
+      // Solo si el gráfico ya está completo y no es el scroll el que pasa la tarjeta bajo el cursor
+      if (e.pointerType !== 'mouse' || !t.chart || t.repitiendo || t.p < 1 || performance.now() - ultimoScroll < 300) return;
+      t.repitiendo = true;
+      descubrir(t.chart, 1100, () => { t.repitiendo = false; dibujar(); });
     });
-    tarjeta.addEventListener('pointermove', (e) => {
+    el.addEventListener('pointermove', (e) => {
       if (e.pointerType !== 'mouse') return;
-      const r = tarjeta.getBoundingClientRect();
-      const x = (e.clientX - r.left) / r.width - 0.5;
-      const y = (e.clientY - r.top) / r.height - 0.5;
-      tarjeta.style.transform = `perspective(1000px) translateY(-4px) rotateX(${(-y * INCLINA * 2).toFixed(2)}deg) rotateY(${(x * INCLINA * 2).toFixed(2)}deg)`;
+      const r = el.getBoundingClientRect();
+      t.mx = (e.clientX - r.left) / r.width - 0.5;
+      t.my = (e.clientY - r.top) / r.height - 0.5;
+      colocar();
     });
-    tarjeta.addEventListener('pointerleave', () => { tarjeta.style.transform = ''; });
+    el.addEventListener('pointerleave', () => { t.mx = 0; t.my = 0; colocar(); });
+    return t;
+  });
+
+  // El gráfico se crea antes de llegar; cuánto se ve lo decide el scroll
+  const cerca = new IntersectionObserver((entradas) => entradas.forEach((en) => {
+    if (!en.isIntersecting) return;
+    cerca.unobserve(en.target);
+    crearGraficoServicio(tarjetas.find((t) => t.canvas === en.target));
+  }), { rootMargin: '600px 0px' });
+  tarjetas.forEach((t) => { if (t.canvas) cerca.observe(t.canvas); });
+
+  alScroll(() => {
+    const vh = window.innerHeight;
+    const lista = contenedor.getBoundingClientRect();
+    tarjetas.forEach((t) => {
+      // Posición sin contar la propia animación (offsetTop ignora transformaciones)
+      const propio = t.el.offsetParent === contenedor;
+      const arriba = lista.top + t.el.offsetTop - (propio ? 0 : contenedor.offsetTop);
+      const izquierda = t.el.offsetLeft - (propio ? 0 : contenedor.offsetLeft);
+      const turno = (izquierda / (lista.width || 1)) * vh * 0.08; // La columna izquierda va primero
+      t.mover(limitar((vh * 0.95 - arriba - turno) / (vh * 0.32)));
+    });
   });
 }
 
@@ -1567,31 +1610,12 @@ function iniciarMetodo() {
   if (sinMovimiento.matches) { pintar(1); return; }
   const bloque = lista.closest('.method');
 
-  // El avance persigue al scroll con suavizado y un tope de velocidad: la línea nunca salta
-  let meta = 0;
-  let actual = 0;
-  let corriendo = false;
-  let ultimo = 0;
-  const TOPE = 0.5; // fracción del recorrido por segundo (llenar todo tarda al menos 2 s)
-  const seguir = (t) => {
-    const dt = Math.min(64, t - ultimo) / 1000;
-    ultimo = t;
-    const paso = (meta - actual) * (1 - Math.exp(-dt * 3));
-    actual += Math.max(-TOPE * dt, Math.min(TOPE * dt, paso));
-    if (Math.abs(meta - actual) < 0.002) actual = meta;
-    pintar(actual);
-    if (actual !== meta && !document.hidden) requestAnimationFrame(seguir);
-    else corriendo = false;
-  };
+  const mover = seguidorSuave(pintar, 0.5, 3); // llenar todo el recorrido tarda al menos 2 s
   alScroll(() => {
     const r = bloque.getBoundingClientRect();
     const vh = window.innerHeight;
     // Arranca cuando el bloque entra al 85 % de la pantalla y se completa cerca del borde superior
-    meta = limitar((vh * 0.85 - r.top) / (vh * 0.9));
-    if (corriendo || meta === actual) return;
-    corriendo = true;
-    ultimo = performance.now();
-    requestAnimationFrame(seguir);
+    mover(limitar((vh * 0.85 - r.top) / (vh * 0.9)));
   });
 }
 
