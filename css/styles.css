@@ -653,6 +653,14 @@ input[type="range"]:hover::-webkit-slider-thumb { transform: scale(1.15); }
 .macro__lista li { display: flex; flex-direction: column; gap: .35rem; padding: 1.25rem 1.1rem; border: 1px solid var(--line); border-radius: 10px; background: var(--white); }
 .macro__lista h3 { color: var(--ink-2); }
 .macro__cifra { font: 500 clamp(1.625rem, 1.2rem + 1.6vw, 2.5rem)/1.2 var(--mono); letter-spacing: -.03em; color: var(--ink); }
+/* Color según el movimiento frente al periodo anterior (tonos con contraste sobre blanco) */
+.macro__lista .mejora .macro__cifra, .macro__lista .mejora .macro__mov, .macro__leyenda .mejora { color: #047857; }
+.macro__lista .empeora .macro__cifra, .macro__lista .empeora .macro__mov, .macro__leyenda .empeora { color: #B91C1C; }
+.macro__lista .igual .macro__mov { color: var(--ink-2); }
+.macro__mov { font-size: .8125rem; font-weight: 600; line-height: 1.45; }
+.macro__leyenda { max-width: 52rem; }
+.macro__leyenda span { font-weight: 700; }
+.macro__leyenda + .macro__nota { margin-top: .35rem; }
 .macro__periodo { font-size: var(--fs-s); font-weight: 600; }
 .macro__detalle { font-size: .8125rem; color: var(--ink-2); }
 .macro__lista a { margin-top: auto; padding-top: .5rem; font-size: .8125rem; font-weight: 600; color: var(--blue); }
