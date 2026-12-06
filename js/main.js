@@ -1447,8 +1447,9 @@ function iniciarLineaTRM() {
   const mover = seguidorSuave((k) => svg.style.setProperty('--k', k.toFixed(3)), 0.8, 4);
   svg.style.setProperty('--k', 0);
   alScroll(() => {
-    const vh = window.innerHeight;
-    mover(limitar((vh * 0.95 - svg.getBoundingClientRect().top) / (vh * 0.3)));
+    // Son datos reales: queda completa apenas el gráfico se ve entero
+    const r = svg.getBoundingClientRect();
+    mover(limitar((window.innerHeight - r.top) / (r.height || 1)));
   });
 }
 
