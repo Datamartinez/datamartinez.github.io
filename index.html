@@ -37,10 +37,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&family=Fira+Code:wght@400;500&display=swap">
   <!-- Cambia ?v= en cada publicación para que los navegadores descarguen la versión nueva -->
-  <link rel="stylesheet" href="css/styles.css?v=20261206m">
+  <link rel="stylesheet" href="css/styles.css?v=20261207b">
 
   <!-- Chart.js se carga desde main.js solo cuando la sección de proyectos se acerca a la pantalla. -->
-  <script src="js/main.js?v=20261206m" defer></script>
+  <script src="js/main.js?v=20261207b" defer></script>
 
   <script type="application/ld+json">
   {
@@ -112,37 +112,6 @@
         </ul>
       </nav>
     </div>
-    <!-- Cinta de datos: solo cifras reales del proyecto MVV ya publicadas en el sitio (porcentajes, sin montos).
-         Vive en la cabecera fija para acompañar el scroll.
-         La segunda copia existe para que el desplazamiento sea continuo. -->
-    <div class="ticker" role="region" aria-label="Indicadores del proyecto Ministerio Verdad y Vida">
-      <div class="ticker__track">
-        <ul class="ticker__grupo">
-          <li class="ticker__sello">MVV · ene–oct 2026</li>
-          <li>Ingresos <b class="is-alta">90,5 %</b> <i>ejec.</i></li>
-          <li>Gastos <b>93,0 %</b> <i>ejec.</i></li>
-          <li>Excedente <b class="is-baja">55,0 %</b> <i>de lo previsto</i></li>
-          <li>Margen excedente <b>4,0 %</b> <i class="is-alta">▲ 2,4 pp</i></li>
-          <li>Ing. no operacionales <b class="is-baja">▼ 30 %</b> <i>vs 2025</i></li>
-          <li>Centros en meta <b>13/28</b></li>
-          <li>Faltante en 2 centros <b>88 %</b></li>
-          <li>Escenarios de cierre <b>3</b></li>
-          <li>Decisiones priorizadas <b>6</b></li>
-        </ul>
-        <ul class="ticker__grupo" aria-hidden="true">
-          <li class="ticker__sello">MVV · ene–oct 2026</li>
-          <li>Ingresos <b class="is-alta">90,5 %</b> <i>ejec.</i></li>
-          <li>Gastos <b>93,0 %</b> <i>ejec.</i></li>
-          <li>Excedente <b class="is-baja">55,0 %</b> <i>de lo previsto</i></li>
-          <li>Margen excedente <b>4,0 %</b> <i class="is-alta">▲ 2,4 pp</i></li>
-          <li>Ing. no operacionales <b class="is-baja">▼ 30 %</b> <i>vs 2025</i></li>
-          <li>Centros en meta <b>13/28</b></li>
-          <li>Faltante en 2 centros <b>88 %</b></li>
-          <li>Escenarios de cierre <b>3</b></li>
-          <li>Decisiones priorizadas <b>6</b></li>
-        </ul>
-      </div>
-    </div>
   </header>
 
   <main id="contenido" tabindex="-1">
@@ -196,7 +165,7 @@
       <div class="wrap">
         <div class="about__grid">
           <div class="about__main">
-            <h2 class="display" id="t-sobre-mi" data-reveal>Leo las <span class="clave">cifras</span> con <span class="clave">criterio financiero</span> y las trabajo con herramientas de <span class="clave">datos</span>.</h2>
+            <h2 class="display" id="t-sobre-mi" data-reveal>Uno <span class="clave">criterio financiero</span> y herramientas de <span class="clave">datos</span> para explicar qué dicen las <span class="clave">cifras</span>.</h2>
 
             <div class="prose" data-reveal>
               <p class="about__name" data-bind="nombreCompleto">David Taborda Martínez</p>
@@ -238,40 +207,6 @@
 
         <p class="macro__nota macro__leyenda"><span class="mejora">Verde</span>: mejoró frente al periodo anterior. <span class="empeora">Rojo</span>: empeoró. Gris: sin cambio. En inflación, tasa de interés y desempleo, bajar es mejora; en el PIB, subir. En la TRM el color solo indica si subió o bajó.</p>
         <p class="macro__nota">Cifras oficiales revisadas el <span id="macro-revisado"></span>. Verifica en la fuente antes de usarlas para decidir.</p>
-      </div>
-    </section>
-
-    <!-- ===================== 2b. SIMULADOR ===================== -->
-    <section class="lab" aria-labelledby="sim-titulo">
-      <div class="wrap lab__grid">
-        <div class="lab__intro" data-reveal>
-          <p class="lab__kicker">Pruébalo</p>
-          <p class="lab__text">Un modelo ilustrativo: mueve los controles y mira cómo cambian la proyección y la probabilidad de llegar a la meta.</p>
-        </div>
-
-        <!-- Simulador: abanico de escenarios dibujado en SVG desde main.js -->
-        <div class="sim" id="simulador">
-          <div class="sim__head">
-            <h2 id="sim-titulo">Simulador de escenarios</h2>
-            <p>Modelo ilustrativo, base 100, 24 meses</p>
-          </div>
-
-          <div class="sim__plot" id="sim-plot"></div>
-
-          <div class="sim__read">
-            <p class="sim__prob"><span id="sim-prob">60 %</span> <small>probabilidad de alcanzar la meta</small></p>
-            <p class="sim__text" id="sim-texto" aria-live="polite">Mueve los controles para ver cómo cambia la proyección.</p>
-          </div>
-
-          <div class="sim__controls">
-            <label for="sim-g"><span>Crecimiento anual <output id="out-g" for="sim-g">8 %</output></span>
-              <input id="sim-g" type="range" min="0" max="20" step="1" value="8"></label>
-            <label for="sim-s"><span>Volatilidad <output id="out-s" for="sim-s">12 %</output></span>
-              <input id="sim-s" type="range" min="2" max="30" step="1" value="12"></label>
-            <label for="sim-m"><span>Meta <output id="out-m" for="sim-m">110</output></span>
-              <input id="sim-m" type="range" min="100" max="150" step="1" value="110"></label>
-          </div>
-        </div>
       </div>
     </section>
 
