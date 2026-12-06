@@ -392,6 +392,56 @@ function iniciarWhatsApp() {
   if (numero) boton.href = `https://wa.me/${numero}?text=${encodeURIComponent(SITIO.whatsappMensaje || '')}`;
 }
 
+// Verde si mejoró frente al periodo anterior, rojo si empeoró, gris si no cambió
+function movimiento(d) {
+  const numero = (v) => parseFloat(v.replace(',', '.'));
+  const dif = numero(d.valor) - numero(d.anterior);
+  if (!dif) return { clase: 'igual', flecha: '=', texto: `= Sin cambio frente a ${d.comparado}` };
+  const mejora = (dif < 0) === (d.mejorSi === 'baja');
+  return { clase: mejora ? 'mejora' : 'empeora', flecha: dif > 0 ? '▲' : '▼', texto: `${dif > 0 ? '▲ Subió' : '▼ Bajó'} frente a ${d.anterior} en ${d.comparado}` };
+}
+
+// Cinta de datos con los indicadores de Colombia: se desplaza despacio y de vez en cuando una cifra
+// destella como una cotización que se refresca (solo visual; los valores no cambian).
+function iniciarTicker() {
+  const cinta = $('.ticker');
+  if (!cinta) return;
+  const color = { mejora: 'is-alta', empeora: 'is-baja', igual: '' };
+  const periodoCorto = (p) => p.replace(/^Decisión del /, '').replace(/ de (\d{4})/, ' $1').replace(', preliminar', ' (prel.)');
+  const serie = `<li class="ticker__sello">Colombia</li>
+    <li class="ticker__trm">TRM <b class="cinta-trm">…</b> <i class="cinta-trm-mov"></i></li>
+    ${INDICADORES.map((d) => {
+    const m = movimiento(d);
+    return `<li>${esc(d.nombre)} <b class="${color[m.clase]}">${esc(d.valor)}</b> <i class="${color[m.clase]}">${m.flecha}</i> <i>${esc(periodoCorto(d.periodo))}</i></li>`;
+  }).join('')}`;
+  // Tres series por grupo para llenar pantallas anchas; el segundo grupo hace continuo el giro.
+  // A los lectores de pantalla solo se les ofrece la primera serie.
+  const oculta = serie.replaceAll('<li', '<li aria-hidden="true"');
+  const pista = $('.ticker__track', cinta);
+  pista.innerHTML = `<ul class="ticker__grupo">${serie}${oculta}${oculta}</ul><ul class="ticker__grupo" aria-hidden="true">${serie}${serie}${serie}</ul>`;
+  const ajustar = () => { pista.style.animationDuration = `${Math.round(pista.firstElementChild.offsetWidth / 45)}s`; };
+  ajustar();
+  document.fonts?.ready.then(ajustar);
+
+  if (sinMovimiento.matches) return;
+  const cifras = $$('b', pista);
+  setInterval(() => {
+    if (document.hidden || cinta.matches(':hover')) return;
+    const caja = cinta.getBoundingClientRect();
+    const visibles = cifras.filter((el) => {
+      const r = el.getBoundingClientRect();
+      return el.isConnected && r.left > caja.left + 40 && r.right < caja.right - 40;
+    });
+    if (!visibles.length) return;
+    const el = visibles[Math.floor(Math.random() * visibles.length)];
+    el.classList.remove('is-destello');
+    void el.offsetWidth; // Reinicia la animación si se repite la misma cifra
+    el.classList.add('is-destello');
+  }, 1400);
+
+  cinta.addEventListener('animationend', (e) => e.target.classList.remove('is-destello'));
+}
+
 function aplicarDatos() {
   $$('[data-bind]').forEach((el) => { el.textContent = SITIO[el.dataset.bind]; });
   $('#anio').textContent = new Date().getFullYear();
@@ -1206,9 +1256,17 @@ async function cargarTRM() {
     svg.innerHTML = `<path class="area" d="${linea}L300 80L0 80Z"/><path class="linea" d="${linea}"/>`;
     const rango = `Últimos ${valores.length} registros: mínimo $ ${pesos(min)}, máximo $ ${pesos(max)}`;
     svg.setAttribute('aria-label', `Evolución de la TRM. ${rango}.`);
+
+    // La misma TRM en la cinta
+    $$('.cinta-trm').forEach((el) => { el.textContent = `$ ${pesos(actual.valor)}`; });
+    $$('.cinta-trm-mov').forEach((el) => {
+      el.textContent = `${dif >= 0 ? '▲' : '▼'} ${pesos(Math.abs(dif / previo.valor) * 100)} %${alDia ? '' : ' (último dato)'}`;
+      el.className = `cinta-trm-mov ${dif >= 0 ? 'is-alta' : 'is-baja'}`;
+    });
     $('#trm-rango').textContent = rango;
   } catch {
     estado.textContent = 'No disponible';
+    $$('.ticker__trm').forEach((el) => el.remove()); // La cinta no muestra una TRM que no se pudo consultar
     $('#trm-vigencia').textContent = 'No se pudo consultar la TRM en este momento. Fuente:';
   }
 }
@@ -1216,15 +1274,7 @@ async function cargarTRM() {
 function iniciarIndicadores() {
   const lista = $('#lista-indicadores');
   if (!lista) return;
-  const numero = (v) => parseFloat(v.replace(',', '.'));
-  // Verde si mejoró frente al periodo anterior, rojo si empeoró, gris si no cambió
-  const cambio = (d) => {
-    const dif = numero(d.valor) - numero(d.anterior);
-    if (!dif) return { clase: 'igual', texto: `= Sin cambio frente a ${d.comparado}` };
-    const mejora = (dif < 0) === (d.mejorSi === 'baja');
-    return { clase: mejora ? 'mejora' : 'empeora', texto: `${dif > 0 ? '▲ Subió' : '▼ Bajó'} frente a ${d.anterior} en ${d.comparado}` };
-  };
-  lista.innerHTML = INDICADORES.map((d) => ({ ...d, mov: cambio(d) })).map((d) => `<li data-reveal class="${d.mov.clase}">
+  lista.innerHTML = INDICADORES.map((d) => ({ ...d, mov: movimiento(d) })).map((d) => `<li data-reveal class="${d.mov.clase}">
       <h3>${esc(d.nombre)}</h3>
       <p class="macro__cifra">${esc(d.valor)}</p>
       <p class="macro__mov">${esc(d.mov.texto)}</p>
@@ -1663,6 +1713,7 @@ function crearGraficoMetodo(lista, nombres) {
 
 aplicarDatos();
 iniciarWhatsApp();
+iniciarTicker();
 iniciarPortada();
 iniciarProyectos();
 iniciarIndicadores();
