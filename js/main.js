@@ -195,59 +195,22 @@ const SERVICIOS = [
     grafico: 'presupuesto'
   },
   {
-    nombre: 'Modelación financiera y escenarios',
-    resumen: 'Modelos de flujo de caja y valoración que muestran qué supuestos mueven más el resultado.',
-    paraQue: 'Comparar alternativas e identificar los supuestos críticos antes de comprometer recursos.',
-    herramientas: ['Excel', 'Python'],
+    nombre: 'Modelación financiera y análisis de datos',
+    resumen: 'Modelos de flujo de caja y escenarios, y análisis estadístico con Python para saber qué supuestos mueven más el resultado.',
+    paraQue: 'Comparar alternativas, medir relaciones entre variables e identificar los supuestos críticos antes de comprometer recursos.',
+    herramientas: ['Excel', 'Python', 'SQL'],
     proceso: [
-      'Construcción del flujo de caja base.',
-      'Definición de rangos para cada supuesto.',
-      'Análisis de sensibilidad variable por variable.',
-      'Simulación de escenarios y lectura del riesgo.'
+      'Limpieza y validación de los datos.',
+      'Construcción del flujo de caja base y definición de rangos para cada supuesto.',
+      'Análisis de sensibilidad, simulación de escenarios y modelos estadísticos como la regresión.',
+      'Lectura del riesgo y documentación reproducible del análisis.'
     ],
     entregables: [
       'Modelo parametrizado en Excel o Python.',
       'Análisis de sensibilidad y escenarios.',
-      'Resumen de los supuestos críticos y su efecto en el resultado.'
+      'Supuestos críticos, su efecto en el resultado y los límites del modelo.'
     ],
     grafico: 'sensibilidad'
-  },
-  {
-    nombre: 'Análisis de datos con Python',
-    resumen: 'Limpieza, exploración y modelos estadísticos para responder preguntas de negocio con tus propios datos.',
-    paraQue: 'Medir relaciones entre variables y saber qué tan confiables son antes de usarlas para proyectar.',
-    herramientas: ['Python', 'SQL'],
-    proceso: [
-      'Limpieza y validación de los datos.',
-      'Análisis exploratorio y detección de valores atípicos.',
-      'Modelos estadísticos, como la regresión, y revisión de sus supuestos.',
-      'Documentación en un cuaderno reproducible.'
-    ],
-    entregables: [
-      'Datos depurados y validados.',
-      'Cuaderno reproducible con todo el análisis.',
-      'Conclusiones y límites del modelo.'
-    ],
-    grafico: 'regresion'
-  },
-  {
-    nombre: 'Portafolios de inversión: construcción y optimización',
-    resumen: 'Modelos que combinan rentabilidad, riesgo y correlación para comparar portafolios y encontrar las combinaciones eficientes.',
-    paraQue: 'Ver con datos cómo cambian el riesgo y la rentabilidad de un portafolio según su composición en los mercados financieros.',
-    herramientas: ['Python', 'Excel'],
-    proceso: [
-      'Recolección y depuración de precios históricos.',
-      'Cálculo de rentabilidad, volatilidad y correlaciones.',
-      'Optimización media-varianza y frontera eficiente.',
-      'Pruebas de sensibilidad y comparación con portafolios de referencia.'
-    ],
-    entregables: [
-      'Modelo en Python o Excel con la frontera eficiente.',
-      'Comparación de portafolios por riesgo y rentabilidad.',
-      'Informe con supuestos, resultados y limitaciones.'
-    ],
-    aviso: 'Servicio de análisis y modelación. No es asesoría ni recomendación de inversión, y no administro recursos de terceros.',
-    grafico: 'portafolio'
   }
 ];
 
@@ -301,6 +264,7 @@ const TRAYECTORIA = [
   {
     tipo: 'experiencia', pendiente: false,
     fecha: 'Actualidad',         // Ej.: 'Ene 2026 – Actualidad'
+    destacado: true,
     titulo: 'Analista Financiero',
     entidad: 'Gerencia de Proyectos Especiales, Alcaldía de Bello, Antioquia',
     descripcion: '',
@@ -313,6 +277,7 @@ const TRAYECTORIA = [
   {
     tipo: 'experiencia', pendiente: false,
     fecha: 'Feb 2025 – Nov 2025',
+    destacado: true,
     titulo: 'Auxiliar de Cartera Poblacional',
     entidad: 'ESE Hospital Marco Fidel Suárez',
     descripcion: '',
@@ -347,6 +312,7 @@ const TRAYECTORIA = [
   {
     tipo: 'formacion', pendiente: false,
     fecha: '2025',
+    destacado: true,
     titulo: 'Administrador Financiero',
     entidad: 'Fundación Universitaria CEIPA',
     descripcion: '',
@@ -424,30 +390,6 @@ function iniciarWhatsApp() {
   const numero = (SITIO.whatsapp || '').replace(/\D/g, '');
   boton.hidden = !numero;
   if (numero) boton.href = `https://wa.me/${numero}?text=${encodeURIComponent(SITIO.whatsappMensaje || '')}`;
-}
-
-// Cinta de datos: cada cierto tiempo una cifra visible destella, como una
-// cotización que se refresca. Solo es un efecto visual; los valores no cambian.
-function iniciarTicker() {
-  const cinta = $('.ticker');
-  if (!cinta || sinMovimiento.matches) return;
-  const cifras = $$('.ticker b, .ticker i.is-alta');
-
-  setInterval(() => {
-    if (document.hidden || cinta.matches(':hover')) return;
-    const caja = cinta.getBoundingClientRect();
-    const visibles = cifras.filter((el) => {
-      const r = el.getBoundingClientRect();
-      return r.left > caja.left + 40 && r.right < caja.right - 40;
-    });
-    if (!visibles.length) return;
-    const el = visibles[Math.floor(Math.random() * visibles.length)];
-    el.classList.remove('is-destello');
-    void el.offsetWidth; // Reinicia la animación si se repite la misma cifra
-    el.classList.add('is-destello');
-  }, 1400);
-
-  cinta.addEventListener('animationend', (e) => e.target.classList.remove('is-destello'));
 }
 
 function aplicarDatos() {
@@ -562,188 +504,6 @@ function iniciarNavegacion() {
   window.addEventListener('scroll', pedir, { passive: true });
   window.addEventListener('resize', pedir);
   actualizar();
-}
-
-/* B4. SIMULADOR ----------------------------------------------------------------
-   Movimiento browniano geométrico. Con base 100, crecimiento anual g y
-   volatilidad s, el percentil z en t años es:
-       100 * exp((ln(1+g) - s²/2) * t + z * s * raíz(t))
-   --------------------------------------------------------------------------- */
-const MODELO = {
-  historia: [88.4, 89.9, 89.1, 91.6, 93.2, 92.1, 94.0, 95.8, 94.9, 96.7, 98.9, 98.1, 100], // Serie simulada
-  meses: 24,
-  valor({ g, s }, mes, z) {
-    const t = mes / 12;
-    return 100 * Math.exp((Math.log(1 + g) - (s * s) / 2) * t + z * s * Math.sqrt(t));
-  },
-  probabilidad({ g, s, m }) {
-    const t = this.meses / 12;
-    const d = (Math.log(m / 100) - (Math.log(1 + g) - (s * s) / 2) * t) / (s * Math.sqrt(t));
-    return 1 - normal(d);
-  }
-};
-
-// Distribución normal acumulada (Abramowitz y Stegun 26.2.17)
-function normal(x) {
-  const t = 1 / (1 + 0.2316419 * Math.abs(x));
-  const d = 0.3989422804 * Math.exp(-x * x / 2);
-  const p = d * t * (0.31938153 + t * (-0.356563782 + t * (1.781477937 + t * (-1.821255978 + t * 1.330274429))));
-  return x > 0 ? 1 - p : p;
-}
-
-function iniciarSimulador() {
-  const caja = $('#sim-plot');
-  const ctrl = { g: $('#sim-g'), s: $('#sim-s'), m: $('#sim-m') };
-  const Z90 = 1.2816;
-  const Z75 = 0.6745;
-  let escala = null;
-  let raf = 0;
-
-  const leer = () => ({ g: +ctrl.g.value / 100, s: +ctrl.s.value / 100, m: +ctrl.m.value });
-  let actual = leer();
-
-  caja.innerHTML = '<svg role="img" aria-labelledby="sim-desc"><title id="sim-desc">Abanico de escenarios</title><g></g></svg><div class="sim__tip" hidden></div>';
-  const svg = $('svg', caja);
-  const capa = $('g', svg);
-  const tip = $('.sim__tip', caja);
-
-  function dibujar(p, cursor = null) {
-    const W = caja.clientWidth;
-    const H = W < 560 ? 230 : 290;
-    const M = { t: 12, r: 62, b: 28, l: 34 };
-    const maxY = Math.max(MODELO.valor(p, MODELO.meses, Z90), p.m, 125) * 1.04;
-    const minY = Math.min(MODELO.valor(p, MODELO.meses, -Z90), 86) * 0.96;
-    const x = (mes) => M.l + ((mes + 12) / (12 + MODELO.meses)) * (W - M.l - M.r);
-    const y = (v) => M.t + (1 - (v - minY) / (maxY - minY)) * (H - M.t - M.b);
-    escala = { M, W, H };
-
-    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-    svg.setAttribute('height', H);
-
-    const futuro = Array.from({ length: MODELO.meses + 1 }, (_, i) => i);
-    const linea = (z) => futuro.map((mes) => `${x(mes).toFixed(1)},${y(MODELO.valor(p, mes, z)).toFixed(1)}`);
-    const banda = (z) => `M${linea(z).join('L')}L${linea(-z).reverse().join('L')}Z`;
-
-    // Rejilla
-    const paso = maxY - minY > 130 ? 50 : 20;
-    let s = '';
-    for (let v = Math.ceil(minY / paso) * paso; v <= maxY; v += paso) {
-      s += `<line x1="${M.l}" x2="${W - M.r}" y1="${y(v)}" y2="${y(v)}" stroke="#F1F5F9" stroke-opacity=".09"/>`;
-      s += `<text x="${M.l - 8}" y="${y(v) + 4}" text-anchor="end">${v}</text>`;
-    }
-    [[-12, '−12 m', 'start'], [0, 'Hoy', 'middle'], [12, '+12 m', 'middle'], [24, '+24 m', 'middle']].forEach(([mes, t, a]) => {
-      s += `<text x="${x(mes)}" y="${H - 6}" text-anchor="${a}"${mes === 0 ? ' class="t-strong"' : ''}>${t}</text>`;
-    });
-
-    // Abanico
-    s += `<path d="${banda(Z90)}" fill="#14B8A6" fill-opacity=".17"/>`;
-    s += `<path d="${banda(Z75)}" fill="#14B8A6" fill-opacity=".24"/>`;
-    s += `<line x1="${x(0)}" x2="${x(0)}" y1="${M.t}" y2="${H - M.b + 6}" stroke="#F1F5F9" stroke-opacity=".3"/>`;
-
-    // Meta
-    s += `<line x1="${M.l}" x2="${W - M.r}" y1="${y(p.m)}" y2="${y(p.m)}" stroke="#93B4FF" stroke-width="1.5" stroke-dasharray="5 5"/>`;
-    s += `<text x="${M.l + 4}" y="${y(p.m) - 7}" style="fill:#93B4FF;font-weight:600">Meta ${num(p.m)}</text>`;
-
-    // Historia y escenario central
-    const hist = MODELO.historia.map((v, i) => `${x(i - 12).toFixed(1)},${y(v).toFixed(1)}`).join('L');
-    s += `<path d="M${hist}" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"/>`;
-    s += `<path d="M${linea(0).join('L')}" fill="none" stroke="#14B8A6" stroke-width="2.5"/>`;
-    s += `<circle cx="${x(0)}" cy="${y(100)}" r="4.5" fill="#FFFFFF" stroke="#0B1220" stroke-width="2"/>`;
-
-    // Etiquetas finales, separadas al menos 15px
-    const fin = [[Z90, 'P90'], [0, 'P50'], [-Z90, 'P10']].map(([z, t]) => ({ t, v: MODELO.valor(p, MODELO.meses, z) }));
-    const pos = fin.map((f) => y(f.v) + 4);
-    pos[0] = Math.min(pos[0], pos[1] - 15);
-    pos[2] = Math.max(pos[2], pos[1] + 15);
-    fin.forEach((f, i) => {
-      s += `<text x="${W - M.r + 8}" y="${pos[i]}"${i === 1 ? ' class="t-strong"' : ''}>${f.t} ${num(f.v)}</text>`;
-    });
-
-    // Cursor
-    if (cursor !== null) {
-      s += `<line x1="${x(cursor)}" x2="${x(cursor)}" y1="${M.t}" y2="${H - M.b}" stroke="#F1F5F9" stroke-opacity=".55"/>`;
-      const puntos = cursor < 0 ? [MODELO.historia[cursor + 12]] : [Z90, 0, -Z90].map((z) => MODELO.valor(p, cursor, z));
-      puntos.forEach((v, i) => {
-        const color = cursor < 0 ? '#FFFFFF' : i === 1 ? '#14B8A6' : '#8FD9CF';
-        s += `<circle cx="${x(cursor)}" cy="${y(v)}" r="4" fill="${color}" stroke="#0B1220" stroke-width="2"/>`;
-      });
-    }
-    capa.innerHTML = s;
-    return { x };
-  }
-
-  function textos(p) {
-    const prob = Math.round(MODELO.probabilidad(p) * 100);
-    $('#out-g').textContent = `${num(p.g * 100)} %`;
-    $('#out-s').textContent = `${num(p.s * 100)} %`;
-    $('#out-m').textContent = num(p.m);
-    $('#sim-prob').textContent = prob >= 100 ? '>99 %' : prob <= 0 ? '<1 %' : `${prob} %`;
-    ctrl.g.setAttribute('aria-valuetext', `${Math.round(p.g * 100)} por ciento`);
-    ctrl.s.setAttribute('aria-valuetext', `${Math.round(p.s * 100)} por ciento`);
-    return prob;
-  }
-
-  function lectura(p) {
-    const prob = textos(p);
-    const central = num(MODELO.valor(p, MODELO.meses, 0));
-    const p10 = num(MODELO.valor(p, MODELO.meses, -Z90));
-    const tono = prob >= 75 ? 'La meta es alcanzable en la mayoría de escenarios.'
-      : prob >= 45 ? 'La meta es exigente: conviene un plan alterno.'
-        : 'La meta depende de condiciones poco probables.';
-    const texto = `El escenario central llega a ${central}. En un caso adverso (P10) el valor sería ${p10}. ${tono}`;
-    $('#sim-texto').textContent = texto;
-    $('#sim-desc').textContent = `Abanico de escenarios a 24 meses. ${texto} Probabilidad de alcanzar ${num(p.m)}: ${prob} %.`;
-  }
-
-  // Transición suave entre estados, medida en tiempo para que dure lo mismo en cualquier pantalla
-  function animarHacia(meta, duracion = 260) {
-    cancelAnimationFrame(raf);
-    if (sinMovimiento.matches || document.hidden) { actual = { ...meta }; dibujar(actual); return; }
-    const desde = { ...actual };
-    const inicio = performance.now();
-    const cuadro = () => {
-      const k = Math.min(1, (performance.now() - inicio) / duracion);
-      const e = 1 - (1 - k) ** 3;
-      for (const c of ['g', 's', 'm']) actual[c] = desde[c] + (meta[c] - desde[c]) * e;
-      dibujar(actual);
-      if (k < 1) raf = requestAnimationFrame(cuadro);
-    };
-    raf = requestAnimationFrame(cuadro);
-  }
-
-  Object.values(ctrl).forEach((input) => {
-    input.addEventListener('input', () => { textos(leer()); animarHacia(leer()); });
-    input.addEventListener('change', () => lectura(leer()));
-  });
-
-  // Lectura por mes con el puntero
-  svg.addEventListener('pointermove', (e) => {
-    cancelAnimationFrame(raf);
-    actual = leer();
-    const { M, W } = escala;
-    const px = e.clientX - svg.getBoundingClientRect().left;
-    const mes = Math.round(((px - M.l) / (W - M.l - M.r)) * (12 + MODELO.meses)) - 12;
-    const c = Math.max(-12, Math.min(MODELO.meses, mes));
-    const { x } = dibujar(actual, c);
-    tip.innerHTML = c < 0
-      ? `Hace ${-c} ${c === -1 ? 'mes' : 'meses'}<br><b>${num(MODELO.historia[c + 12], 1)}</b> histórico simulado`
-      : c === 0 ? 'Hoy<br><b>100</b> valor base'
-        : `En ${c} ${c === 1 ? 'mes' : 'meses'}<br>P90 <b>${num(MODELO.valor(actual, c, Z90), 1)}</b><br>P50 <b>${num(MODELO.valor(actual, c, 0), 1)}</b><br>P10 <b>${num(MODELO.valor(actual, c, -Z90), 1)}</b>`;
-    tip.hidden = false;
-    const aIzquierda = x(c) + tip.offsetWidth + 16 > W;
-    tip.style.transform = `translate(${aIzquierda ? x(c) - tip.offsetWidth - 12 : x(c) + 12}px, 14px)`;
-  });
-  svg.addEventListener('pointerleave', () => { tip.hidden = true; dibujar(actual); });
-
-  new ResizeObserver(() => dibujar(actual)).observe(caja);
-
-  lectura(leer());
-  dibujar(actual);
-  // Apertura del abanico al cargar
-  if (!sinMovimiento.matches && !document.hidden) {
-    actual = { ...leer(), s: 0.005 };
-    animarHacia(leer(), 1300);
-  }
 }
 
 /* B5. GRÁFICOS DE PROYECTOS (Chart.js) ---------------------------------------------
@@ -1310,8 +1070,29 @@ function iniciarTrayectoria() {
     return `<li><strong>${esc(i.texto)}</strong>${i.detalle ? `<span>${esc(i.detalle)}</span>` : ''}${ver}</li>`;
   };
 
+  let completa = false;
+  const ocultas = entradas.filter((e) => !e.destacado).length;
+  const mas = document.createElement('button');
+  mas.type = 'button';
+  mas.className = 'timeline__mas';
+  // La lista y el botón comparten columna dentro de la rejilla de la sección
+  const columna = document.createElement('div');
+  columna.style.minWidth = '0';
+  lista.replaceWith(columna);
+  columna.append(lista, mas);
+  mas.addEventListener('click', () => {
+    completa = !completa;
+    pintar('');
+    if (!completa) $('#trayectoria').scrollIntoView();
+  });
+
   const pintar = (tipo) => {
-    lista.innerHTML = entradas.filter((e) => !tipo || e.tipo === tipo).map((e) => `
+    // En "Todo" se ve lo más relevante; al filtrar por tipo, todo lo de ese tipo
+    const resumida = !tipo && !completa;
+    mas.hidden = Boolean(tipo) || !ocultas;
+    mas.textContent = completa ? 'Ver menos' : `Ver trayectoria completa (${ocultas} más)`;
+    mas.setAttribute('aria-expanded', String(completa));
+    lista.innerHTML = entradas.filter((e) => (!tipo || e.tipo === tipo) && (!resumida || e.destacado)).map((e) => `
       <li class="entry${e.pendiente ? ' entry--pending' : ''}">
         <p class="entry__meta">${e.fecha ? `<b>${esc(e.fecha)}</b>` : ''}<span>${esc(TIPOS[e.tipo])}</span>${e.pendiente ? '<span class="tag tag--pending">Por completar</span>' : ''}</p>
         <h3>${esc(e.titulo)}</h3>
@@ -1501,11 +1282,11 @@ function iniciarPortada() {
   const movil = window.matchMedia('(max-width: 700px)');
   const VUELTAS = 3;
 
-  // Cada vuelta empieza dos servicios más adelante: las tarjetas que quedan una sobre otra son distintas
+  // Cada vuelta empieza un servicio más adelante: las tarjetas que quedan una sobre otra son distintas
   const total = SERVICIOS.length;
-  const desfase = Math.max(1, Math.floor(total / VUELTAS));
-  const tarjetas = Array.from({ length: total * VUELTAS }, (_, i) => {
-    const n = ((i % total) + Math.floor(i / total) * desfase) % total;
+  const POR_VUELTA = 6;
+  const tarjetas = Array.from({ length: POR_VUELTA * VUELTAS }, (_, i) => {
+    const n = ((i % POR_VUELTA) + Math.floor(i / POR_VUELTA)) % total;
     const s = SERVICIOS[n];
     const el = document.createElement('div');
     el.className = 'giro';
@@ -1882,13 +1663,11 @@ function crearGraficoMetodo(lista, nombres) {
 
 aplicarDatos();
 iniciarWhatsApp();
-iniciarTicker();
 iniciarPortada();
 iniciarProyectos();
 iniciarIndicadores();
 iniciarTrayectoria();
 iniciarNavegacion();
-iniciarSimulador();
 iniciarHabilidades();
 iniciarAnimaciones();
 iniciarLectura();
