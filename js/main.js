@@ -1499,6 +1499,53 @@ function iniciarLectura() {
   });
 }
 
+// A2. "Sobre mí": la foto se endereza en 3D y las palabras clave del título se subrayan con el scroll
+function iniciarSobreMi() {
+  const titulo = $('#t-sobre-mi');
+  if (!titulo || sinMovimiento.matches) return;
+  const claves = $$('.clave', titulo);
+  const foto = $('#foto');
+  const INCLINA = 3; // grados como máximo con el mouse
+  let p = 0;
+  let mx = 0;
+  let my = 0;
+
+  const subrayar = seguidorSuave((k) => {
+    claves.forEach((c, i) => c.style.setProperty('--k', limitar(k * claves.length - i).toFixed(3))); // Una tras otra
+  }, 0.8, 4);
+  claves.forEach((c) => c.style.setProperty('--k', 0));
+
+  const colocar = () => {
+    const falta = 1 - p;
+    foto.style.setProperty('--marco', p.toFixed(3));
+    foto.style.transform = falta < 0.001 && !mx && !my ? ''
+      : `perspective(1100px) translateY(${(falta * 56).toFixed(1)}px) rotateX(${(falta * 6 - my * INCLINA * 2).toFixed(2)}deg) rotateY(${(mx * INCLINA * 2 - falta * 16).toFixed(2)}deg)`;
+  };
+  const conFoto = foto && !foto.hidden;
+  const enderezar = seguidorSuave((v) => { p = v; colocar(); }, 1, 4);
+  if (conFoto) {
+    colocar();
+    foto.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      const r = foto.getBoundingClientRect();
+      mx = (e.clientX - r.left) / r.width - 0.5;
+      my = (e.clientY - r.top) / r.height - 0.5;
+      colocar();
+    });
+    foto.addEventListener('pointerleave', () => { mx = 0; my = 0; colocar(); });
+  }
+
+  alScroll(() => {
+    const vh = window.innerHeight;
+    subrayar(limitar((vh * 0.85 - titulo.getBoundingClientRect().top) / (vh * 0.45)));
+    if (!conFoto) return;
+    const caja = foto.parentElement;
+    // Posición sin contar la propia animación (offsetTop ignora transformaciones)
+    const arriba = caja.getBoundingClientRect().top + foto.offsetTop - (foto.offsetParent === caja ? 0 : caja.offsetTop);
+    enderezar(limitar((vh * 0.95 - arriba) / (vh * 0.45)));
+  });
+}
+
 // B. Proyectos al ritmo del scroll (mismo sistema que "Mis servicios"): la tarjeta se endereza en 3D,
 // las barras crecen y los porcentajes cuentan. Las cifras quedan completas apenas el bloque se ve entero.
 function iniciarProyectosVivos() {
@@ -1735,6 +1782,7 @@ iniciarSimulador();
 iniciarHabilidades();
 iniciarAnimaciones();
 iniciarLectura();
+iniciarSobreMi();
 iniciarProyectosVivos();
 iniciarLineaTrayectoria();
 iniciarMetodo();
