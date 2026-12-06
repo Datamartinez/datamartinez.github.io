@@ -1499,36 +1499,75 @@ function iniciarLectura() {
   });
 }
 
-// B. Ficha del MVV: los porcentajes cuentan desde 0 y las barras crecen al aparecer
-function iniciarConteo() {
-  const fichas = $$('.ficha__barras');
-  if (!fichas.length || sinMovimiento.matches || !('IntersectionObserver' in window)) return;
+// B. Proyectos al ritmo del scroll (mismo sistema que "Mis servicios"): la tarjeta se endereza en 3D,
+// las barras crecen y los porcentajes cuentan. Las cifras quedan completas apenas el bloque se ve entero.
+function iniciarProyectosVivos() {
+  if (sinMovimiento.matches) return;
+  const INCLINA = 2; // La tarjeta es ancha: con el mouse basta una inclinación mínima
   const formato = (v) => v.toLocaleString('es-CO', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' %';
+  let ultimoScroll = 0;
+  window.addEventListener('scroll', () => { ultimoScroll = performance.now(); }, { passive: true });
 
-  const contar = (b) => {
-    const meta = parseFloat(b.textContent.replace(',', '.'));
-    if (Number.isNaN(meta)) return;
-    const inicio = performance.now();
-    const paso = (t) => {
-      const k = limitar((t - inicio) / 1100);
-      b.textContent = formato(meta * (1 - Math.pow(1 - k, 3))); // Frena al final, como la barra
-      if (k < 1) requestAnimationFrame(paso);
+  const tarjetas = $$('#proyectos .project').map((el) => {
+    const barras = $('.ficha__barras', el);
+    const filas = (barras ? $$('dd', barras) : []).map((dd) => {
+      const cifra = $('b', dd);
+      const barra = $('.ficha__pista span', dd);
+      barra.style.animation = 'none';
+      return { barra, cifra, texto: cifra.textContent, valor: parseFloat(cifra.textContent.replace(',', '.')) };
+    });
+    const t = { el, barras, p: 0, avance: 0, mx: 0, my: 0, repitiendo: false };
+
+    const colocar = () => {
+      const falta = 1 - t.p;
+      const conMouse = t.mx !== 0 || t.my !== 0;
+      el.style.transform = falta < 0.001 && !conMouse ? ''
+        : `perspective(1400px) translateY(${(falta * 48 - (conMouse ? 4 : 0)).toFixed(1)}px) rotateX(${(falta * 8 - t.my * INCLINA * 2).toFixed(2)}deg) rotateY(${(t.mx * INCLINA * 2).toFixed(2)}deg)`;
     };
-    b.textContent = formato(0);
-    requestAnimationFrame(paso);
-  };
+    const llenar = (k) => filas.forEach((f, i) => {
+      const propio = limitar(k * 1.4 - i * 0.2); // Ingresos, luego gastos, luego excedente
+      f.barra.style.transform = `scaleX(${propio.toFixed(3)})`;
+      f.cifra.textContent = propio >= 1 ? f.texto : formato(f.valor * propio);
+    });
+    t.mover = seguidorSuave((p) => { t.p = p; colocar(); }, 1.1, 5);
+    t.contar = seguidorSuave((k) => { t.avance = k; if (!t.repitiendo) llenar(k); }, 0.8, 4);
+    colocar();
+    llenar(0);
 
-  const obs = new IntersectionObserver((entradas) => entradas.forEach((en) => {
-    if (!en.isIntersecting) return;
-    obs.unobserve(en.target);
-    en.target.classList.remove('por-contar');
-    $$('dd b', en.target).forEach(contar);
-  }), { threshold: 0.5 });
+    el.addEventListener('pointerenter', (e) => {
+      if (e.pointerType !== 'mouse' || !filas.length || t.repitiendo || t.avance < 1 || performance.now() - ultimoScroll < 300) return;
+      t.repitiendo = true;
+      const inicio = performance.now();
+      const paso = (ahora) => {
+        const k = limitar((ahora - inicio) / 1100);
+        llenar(1 - (1 - k) ** 3);
+        if (k < 1) requestAnimationFrame(paso);
+        else { t.repitiendo = false; llenar(t.avance); }
+      };
+      requestAnimationFrame(paso);
+    });
+    el.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      const r = el.getBoundingClientRect();
+      t.mx = (e.clientX - r.left) / r.width - 0.5;
+      t.my = (e.clientY - r.top) / r.height - 0.5;
+      colocar();
+    });
+    el.addEventListener('pointerleave', () => { t.mx = 0; t.my = 0; colocar(); });
+    return t;
+  });
 
-  fichas.forEach((f) => {
-    if (f.closest('dialog')) return; // En el detalle las barras ya se ven al abrir
-    f.classList.add('por-contar');
-    obs.observe(f);
+  alScroll(() => {
+    const vh = window.innerHeight;
+    tarjetas.forEach((t) => {
+      const caja = t.el.parentElement;
+      // Posición sin contar la propia animación (offsetTop ignora transformaciones)
+      const arriba = caja.getBoundingClientRect().top + t.el.offsetTop - (t.el.offsetParent === caja ? 0 : caja.offsetTop);
+      t.mover(limitar((vh * 0.95 - arriba) / (vh * 0.35)));
+      if (!t.barras) return;
+      const bloque = arriba + t.barras.getBoundingClientRect().top - t.el.getBoundingClientRect().top;
+      t.contar(limitar((vh * 0.98 - bloque) / (vh * 0.28)));
+    });
   });
 }
 
@@ -1696,6 +1735,6 @@ iniciarSimulador();
 iniciarHabilidades();
 iniciarAnimaciones();
 iniciarLectura();
-iniciarConteo();
+iniciarProyectosVivos();
 iniciarLineaTrayectoria();
 iniciarMetodo();
