@@ -1021,6 +1021,106 @@ function observarGraficos(contenedor) {
   $$('canvas', contenedor).forEach((c) => obs.observe(c));
 }
 
+// "Mis servicios" con vida: el gráfico se construye cuando de verdad se ve, se repite al pasar el
+// mouse y la tarjeta se inclina un poco en 3D siguiendo el cursor.
+const REVELAR = { // Descubre líneas y puntos de izquierda a derecha, dejando quietos los ejes
+  id: 'revelar',
+  beforeDatasetsDraw(c) {
+    if (c.$avance === undefined || c.$avance >= 1) return;
+    const a = c.chartArea;
+    c.ctx.save();
+    c.ctx.beginPath();
+    c.ctx.rect(a.left - 8, a.top - 8, (a.width + 16) * c.$avance, a.height + 16);
+    c.ctx.clip();
+    c.$recortado = true;
+  },
+  afterDatasetsDraw(c) {
+    if (c.$recortado) { c.ctx.restore(); c.$recortado = false; }
+  }
+};
+
+function descubrir(chart, duracion = 1300) {
+  const inicio = performance.now();
+  chart.$avance = 0;
+  const paso = (t) => {
+    if (!chart.canvas?.isConnected) return;
+    const k = Math.min(1, Math.max(0, (t - inicio) / duracion));
+    chart.$avance = 1 - (1 - k) ** 3;
+    chart.draw();
+    if (k < 1) requestAnimationFrame(paso);
+  };
+  chart.draw();
+  requestAnimationFrame(paso);
+}
+
+async function animarGrafico(canvas) {
+  if (canvas.$animando) return;
+  canvas.$animando = true;
+  setTimeout(() => { canvas.$animando = false; }, 1500);
+  try {
+    const Chart = await cargarChart();
+    if (!canvas.isConnected) return;
+    let chart = Chart.getChart(canvas);
+    if (chart) {
+      if (chart.config.type === 'bar') { chart.reset(); chart.update(); } else descubrir(chart);
+      return;
+    }
+    const config = GRAFICOS[canvas.dataset.grafico].config();
+    if (config.type === 'bar') {
+      config.options.animation = { duration: 1200, easing: 'easeOutQuart' };
+      chart = new Chart(canvas, config);
+    } else {
+      config.options.animation = false;
+      config.plugins = [REVELAR];
+      chart = new Chart(canvas, config);
+      descubrir(chart);
+    }
+  } catch {
+    const caja = canvas.parentElement;
+    caja.classList.add('chart-box--fallback');
+    caja.textContent = 'El gráfico no se pudo cargar. Revisa la conexión a internet.';
+  }
+}
+
+function iniciarServiciosVivos(contenedor) {
+  if (sinMovimiento.matches) { observarGraficos(contenedor); return; }
+
+  // La librería se descarga antes; el dibujo espera a que el gráfico esté a la vista
+  const antes = new IntersectionObserver(([en]) => {
+    if (!en.isIntersecting) return;
+    antes.disconnect();
+    cargarChart().catch(() => {});
+  }, { rootMargin: '600px 0px' });
+  antes.observe(contenedor);
+
+  const aLaVista = new IntersectionObserver((entradas) => {
+    entradas
+      .filter((en) => en.isIntersecting)
+      .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top || a.boundingClientRect.left - b.boundingClientRect.left)
+      .forEach((en, orden) => {
+        aLaVista.unobserve(en.target);
+        setTimeout(() => animarGrafico(en.target), orden * 280); // Una tarjeta tras otra
+      });
+  }, { threshold: 0.45 });
+  $$('canvas', contenedor).forEach((c) => aLaVista.observe(c));
+
+  const INCLINA = 4; // grados como máximo: sutil
+  $$('.service', contenedor).forEach((tarjeta) => {
+    const canvas = $('canvas', tarjeta);
+    tarjeta.addEventListener('pointerenter', (e) => {
+      if (e.pointerType === 'mouse' && canvas && window.Chart?.getChart(canvas)) animarGrafico(canvas);
+    });
+    tarjeta.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      const r = tarjeta.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - 0.5;
+      const y = (e.clientY - r.top) / r.height - 0.5;
+      tarjeta.style.transform = `perspective(1000px) translateY(-4px) rotateX(${(-y * INCLINA * 2).toFixed(2)}deg) rotateY(${(x * INCLINA * 2).toFixed(2)}deg)`;
+    });
+    tarjeta.addEventListener('pointerleave', () => { tarjeta.style.transform = ''; });
+  });
+}
+
 function iniciarProyectos() {
   const lista = $('#lista-proyectos');
   const destacados = $('#proyectos-destacados');
@@ -1048,7 +1148,7 @@ function iniciarProyectos() {
     const tarjeta = e.target.closest('.service');
     if (tarjeta) abrirServicio(SERVICIOS[+tarjeta.dataset.i], $('.project__more', tarjeta));
   });
-  observarGraficos(servicios);
+  iniciarServiciosVivos(servicios);
 
   // Cierre del detalle: botón, clic fuera o Esc (nativo)
   const modal = $('#modal');
