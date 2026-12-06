@@ -266,7 +266,15 @@ main:focus { outline: none; }
     overflow: visible;
     transition: none;
   }
-  .nav ul { display: flex; gap: clamp(1.25rem, 2.6vw, 2.5rem); }
+  /* Siete enlaces: la separación se estrecha en pantallas medianas y ningún nombre se parte */
+  .nav ul { display: flex; gap: clamp(.875rem, 7vw - 3.6rem, 2.5rem); }
+  .nav a { white-space: nowrap; }
+  @media (max-width: 1039px) {
+    .brand { font-size: 1.2rem; gap: .5rem; }
+    .brand__logo { width: 2.25rem; height: 2.25rem; }
+    .nav ul { gap: .8rem; }
+    .nav a { font-size: .8125rem; }
+  }
   .nav a {
     position: relative;
     padding: .5rem 0;
