@@ -37,10 +37,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&family=Fira+Code:wght@400;500&display=swap">
   <!-- Cambia ?v= en cada publicación para que los navegadores descarguen la versión nueva -->
-  <link rel="stylesheet" href="css/styles.css?v=20261206e">
+  <link rel="stylesheet" href="css/styles.css?v=20261206f">
 
   <!-- Chart.js se carga desde main.js solo cuando la sección de proyectos se acerca a la pantalla. -->
-  <script src="js/main.js?v=20261206e" defer></script>
+  <script src="js/main.js?v=20261206f" defer></script>
 
   <script type="application/ld+json">
   {
@@ -208,6 +208,34 @@
 
           <figure class="about__photo" id="foto" data-reveal hidden></figure>
         </div>
+      </div>
+    </section>
+
+    <!-- ===================== 2a. COLOMBIA EN CIFRAS =====================
+         La TRM se consulta en vivo; las demás cifras están en INDICADORES (js/main.js) -->
+    <section class="section section--gray macro" id="indicadores" aria-labelledby="t-macro">
+      <div class="wrap">
+        <div class="section__head" data-reveal>
+          <h2 id="t-macro">Colombia en cifras</h2>
+          <p>Indicadores que enmarcan cualquier análisis financiero. La TRM se consulta en vivo; los demás son el último dato oficial publicado.</p>
+        </div>
+
+        <div class="macro__grid">
+          <article class="macro__trm" data-reveal>
+            <header>
+              <h3>TRM · pesos por dólar</h3>
+              <p class="macro__estado" id="trm-estado">Consultando…</p>
+            </header>
+            <p class="macro__valor" id="trm-valor">—</p>
+            <p class="macro__cambio" id="trm-cambio"></p>
+            <svg class="macro__linea" id="trm-linea" viewBox="0 0 300 80" preserveAspectRatio="none" role="img" aria-label="Evolución reciente de la TRM"></svg>
+            <p class="macro__rango" id="trm-rango"></p>
+            <p class="macro__pie"><span id="trm-vigencia"></span> <a href="https://www.datos.gov.co/d/32sa-8pi3" target="_blank" rel="noopener">Superintendencia Financiera · datos.gov.co</a></p>
+          </article>
+          <ul class="macro__lista" id="lista-indicadores"></ul>
+        </div>
+
+        <p class="macro__nota">Cifras oficiales revisadas el <span id="macro-revisado"></span>. Verifica en la fuente antes de usarlas para decidir.</p>
       </div>
     </section>
 
