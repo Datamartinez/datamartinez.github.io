@@ -968,6 +968,35 @@ input[type="range"]:hover::-webkit-slider-thumb { transform: scale(1.15); }
 }
 .services__cta p { max-width: 36rem; font-size: var(--fs-l); font-weight: 600; }
 
+/* Celular: servicios en una fila deslizable y habilidades plegadas, para acortar la página */
+.services__guia { display: none; }
+.skill-card h3 .skill-card__toggle { display: block; width: auto; min-height: 0; padding: 0; border: 0; background: none; font: inherit; letter-spacing: inherit; color: inherit; text-align: left; opacity: 1; }
+.skill-card h3 .skill-card__toggle:disabled { cursor: default; }
+@media (max-width: 639px) {
+  .services__guia { display: block; margin-bottom: .75rem; font: 500 .75rem var(--mono); color: var(--on-navy-2); }
+  .services__grid.projects__grid {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: 86%;
+    gap: .85rem;
+    overflow: auto hidden;
+    padding: .25rem 0 3.25rem; /* aire para la entrada en 3D de las tarjetas */
+    margin-bottom: -2rem;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .services__grid .project { scroll-snap-align: start; }
+
+  .skills__grid { gap: .75rem; }
+  .skill-card__art { display: none; }
+  .skill-card h3 { padding: 0; }
+  .skill-card h3 .skill-card__toggle { display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: 100%; min-height: 3.5rem; padding: .75rem 1.25rem; cursor: pointer; }
+  .skill-card__toggle::after { content: "−"; font: 500 1.25rem var(--mono); color: var(--blue); }
+  .skill-card.is-plegada .skill-card__toggle::after { content: "+"; }
+  .skill-card.is-plegada ul { display: none; }
+}
+
 /* 10. CONTACTO --------------------------------------------------------------------- */
 .contact { padding-block: var(--section) clamp(4rem, 8vw, 7rem); color: var(--white); background: var(--navy); }
 .contact__grid { display: grid; gap: clamp(3rem, 6vw, 4rem); }
