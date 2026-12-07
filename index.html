@@ -37,10 +37,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&family=Fira+Code:wght@400;500&display=swap">
   <!-- Cambia ?v= en cada publicación para que los navegadores descarguen la versión nueva -->
-  <link rel="stylesheet" href="css/styles.css?v=20261207c">
+  <link rel="stylesheet" href="css/styles.css?v=20261207d">
 
   <!-- Chart.js se carga desde main.js solo cuando la sección de proyectos se acerca a la pantalla. -->
-  <script src="js/main.js?v=20261207c" defer></script>
+  <script src="js/main.js?v=20261207d" defer></script>
 
   <script type="application/ld+json">
   {
@@ -102,11 +102,11 @@
 
       <nav class="nav" id="menu" aria-label="Principal">
         <ul>
-          <li><a href="#sobre-mi">Sobre mí</a></li>
-          <li><a href="#indicadores">Indicadores</a></li>
-          <li><a href="#habilidades">Habilidades</a></li>
           <li><a href="#proyectos">Proyectos</a></li>
           <li><a href="#servicios">Mis servicios</a></li>
+          <li><a href="#sobre-mi">Sobre mí</a></li>
+          <li><a href="#habilidades">Habilidades</a></li>
+          <li><a href="#indicadores">Indicadores</a></li>
           <li><a href="#trayectoria">Trayectoria</a></li>
           <li><a href="#contacto">Contacto</a></li>
         </ul>
@@ -150,18 +150,35 @@
       </div>
     </section>
 
-    <!-- ===================== 1b. DEL DATO A LA DECISIÓN ===================== -->
-    <section class="section section--gray about about--metodo" aria-labelledby="t-metodo">
+    <!-- ===================== 4. PROYECTOS =====================
+         Las tarjetas se generan desde PROYECTOS en js/main.js -->
+    <section class="section projects" id="proyectos" aria-labelledby="t-proyectos">
       <div class="wrap">
-        <div class="method">
-          <h3 id="t-metodo" data-reveal>Del dato a la decisión</h3>
-          <ol>
-            <li data-reveal><strong>Investigar</strong><p>Defino qué decisión está en juego y reviso los supuestos con pensamiento crítico.</p></li>
-            <li data-reveal><strong>Preparar</strong><p>Reúno, depuro y organizo la información para que sea confiable y comparable.</p></li>
-            <li data-reveal><strong>Analizar</strong><p>Aplico indicadores, estadística y escenarios para separar lo relevante del ruido.</p></li>
-            <li data-reveal><strong>Comunicar</strong><p>Presento hallazgos claros, con sus límites, orientados al siguiente paso.</p></li>
-          </ol>
+        <div class="section__head" data-reveal>
+          <h2 class="display" id="t-proyectos">Proyectos</h2>
+          <p>Trabajo profesional para clientes reales: objetivo, funciones y hallazgos.</p>
         </div>
+        <div class="projects__featured" id="proyectos-destacados" hidden></div>
+        <p class="projects__label" id="rotulo-demos" hidden>Proyectos demostrativos <span>Datos simulados</span></p>
+        <div class="projects__grid" id="lista-proyectos"></div>
+        <noscript><p>Activa JavaScript para ver los proyectos y sus gráficos.</p></noscript>
+      </div>
+    </section>
+
+    <!-- ===================== 5. MIS SERVICIOS =====================
+         Las tarjetas se generan desde SERVICIOS en js/main.js -->
+    <section class="section services" id="servicios" aria-labelledby="t-servicios">
+      <div class="wrap">
+        <div class="section__head" data-reveal>
+          <h2 class="display" id="t-servicios">Mis servicios</h2>
+          <p>Lo que puedo hacer por tu organización o tu proyecto. Cada servicio incluye un ejemplo con datos simulados para que veas cómo se ve el resultado.</p>
+        </div>
+        <div class="projects__grid services__grid" id="lista-servicios"></div>
+        <div class="services__cta" data-reveal>
+          <p>¿Te interesa alguno? Cuéntame qué necesitas y lo definimos juntos.</p>
+          <a class="btn btn--primary" href="#contacto">Escríbeme <svg class="icon" aria-hidden="true"><use href="#i-arrow-down"/></svg></a>
+        </div>
+        <noscript><p>Activa JavaScript para ver los servicios y sus ejemplos.</p></noscript>
       </div>
     </section>
 
@@ -184,39 +201,25 @@
       </div>
     </section>
 
-    <!-- ===================== 2a. COLOMBIA EN CIFRAS =====================
-         La TRM se consulta en vivo; las demás cifras están en INDICADORES (js/main.js) -->
-    <section class="section section--gray macro" id="indicadores" aria-labelledby="t-macro">
+    <!-- ===================== 1b. DEL DATO A LA DECISIÓN ===================== -->
+    <section class="section section--gray about about--metodo" aria-labelledby="t-metodo">
       <div class="wrap">
-        <div class="section__head" data-reveal>
-          <h2 id="t-macro">Colombia en cifras</h2>
-          <p>Indicadores que enmarcan cualquier análisis financiero. La TRM se consulta en vivo; los demás son el último dato oficial publicado.</p>
+        <div class="method">
+          <h3 id="t-metodo" data-reveal>Del dato a la decisión</h3>
+          <ol>
+            <li data-reveal><strong>Investigar</strong><p>Defino qué decisión está en juego y reviso los supuestos con pensamiento crítico.</p></li>
+            <li data-reveal><strong>Preparar</strong><p>Reúno, depuro y organizo la información para que sea confiable y comparable.</p></li>
+            <li data-reveal><strong>Analizar</strong><p>Aplico indicadores, estadística y escenarios para separar lo relevante del ruido.</p></li>
+            <li data-reveal><strong>Comunicar</strong><p>Presento hallazgos claros, con sus límites, orientados al siguiente paso.</p></li>
+          </ol>
         </div>
-
-        <div class="macro__grid">
-          <article class="macro__trm" data-reveal>
-            <header>
-              <h3>TRM · pesos por dólar</h3>
-              <p class="macro__estado" id="trm-estado">Consultando…</p>
-            </header>
-            <p class="macro__valor" id="trm-valor">—</p>
-            <p class="macro__cambio" id="trm-cambio"></p>
-            <svg class="macro__linea" id="trm-linea" viewBox="0 0 300 80" preserveAspectRatio="none" role="img" aria-label="Evolución reciente de la TRM"></svg>
-            <p class="macro__rango" id="trm-rango"></p>
-            <p class="macro__pie"><span id="trm-vigencia"></span> <a href="https://www.datos.gov.co/d/32sa-8pi3" target="_blank" rel="noopener">Superintendencia Financiera · datos.gov.co</a></p>
-          </article>
-          <ul class="macro__lista" id="lista-indicadores"></ul>
-        </div>
-
-        <p class="macro__nota macro__leyenda"><span class="mejora">Verde</span>: mejoró frente al periodo anterior. <span class="empeora">Rojo</span>: empeoró. Gris: sin cambio. En inflación, tasa de interés y desempleo, bajar es mejora; en el PIB, subir. En la TRM el color solo indica si subió o bajó.</p>
-        <p class="macro__nota">Cifras oficiales revisadas el <span id="macro-revisado"></span>. Verifica en la fuente antes de usarlas para decidir.</p>
       </div>
     </section>
 
     <!-- ===================== 3. HABILIDADES =====================
          Para agregar una habilidad: copia un <li>, asigna un data-skill único
          y escribe en data-rel los identificadores con los que se relaciona. -->
-    <section class="section section--gray skills" id="habilidades" aria-labelledby="t-habilidades">
+    <section class="section skills" id="habilidades" aria-labelledby="t-habilidades">
       <div class="wrap">
         <div class="section__head" data-reveal>
           <h2 id="t-habilidades">Habilidades y tecnologías</h2>
@@ -279,35 +282,32 @@
       </div>
     </section>
 
-    <!-- ===================== 4. PROYECTOS =====================
-         Las tarjetas se generan desde PROYECTOS en js/main.js -->
-    <section class="section projects" id="proyectos" aria-labelledby="t-proyectos">
+    <!-- ===================== 2a. COLOMBIA EN CIFRAS =====================
+         La TRM se consulta en vivo; las demás cifras están en INDICADORES (js/main.js) -->
+    <section class="section section--gray macro" id="indicadores" aria-labelledby="t-macro">
       <div class="wrap">
         <div class="section__head" data-reveal>
-          <h2 class="display" id="t-proyectos">Proyectos</h2>
-          <p>Trabajo profesional para clientes reales: objetivo, funciones y hallazgos.</p>
+          <h2 id="t-macro">Colombia en cifras</h2>
+          <p>Indicadores que enmarcan cualquier análisis financiero. La TRM se consulta en vivo; los demás son el último dato oficial publicado.</p>
         </div>
-        <div class="projects__featured" id="proyectos-destacados" hidden></div>
-        <p class="projects__label" id="rotulo-demos" hidden>Proyectos demostrativos <span>Datos simulados</span></p>
-        <div class="projects__grid" id="lista-proyectos"></div>
-        <noscript><p>Activa JavaScript para ver los proyectos y sus gráficos.</p></noscript>
-      </div>
-    </section>
 
-    <!-- ===================== 5. MIS SERVICIOS =====================
-         Las tarjetas se generan desde SERVICIOS en js/main.js -->
-    <section class="section services" id="servicios" aria-labelledby="t-servicios">
-      <div class="wrap">
-        <div class="section__head" data-reveal>
-          <h2 class="display" id="t-servicios">Mis servicios</h2>
-          <p>Lo que puedo hacer por tu organización o tu proyecto. Cada servicio incluye un ejemplo con datos simulados para que veas cómo se ve el resultado.</p>
+        <div class="macro__grid">
+          <article class="macro__trm" data-reveal>
+            <header>
+              <h3>TRM · pesos por dólar</h3>
+              <p class="macro__estado" id="trm-estado">Consultando…</p>
+            </header>
+            <p class="macro__valor" id="trm-valor">—</p>
+            <p class="macro__cambio" id="trm-cambio"></p>
+            <svg class="macro__linea" id="trm-linea" viewBox="0 0 300 80" preserveAspectRatio="none" role="img" aria-label="Evolución reciente de la TRM"></svg>
+            <p class="macro__rango" id="trm-rango"></p>
+            <p class="macro__pie"><span id="trm-vigencia"></span> <a href="https://www.datos.gov.co/d/32sa-8pi3" target="_blank" rel="noopener">Superintendencia Financiera · datos.gov.co</a></p>
+          </article>
+          <ul class="macro__lista" id="lista-indicadores"></ul>
         </div>
-        <div class="projects__grid services__grid" id="lista-servicios"></div>
-        <div class="services__cta" data-reveal>
-          <p>¿Te interesa alguno? Cuéntame qué necesitas y lo definimos juntos.</p>
-          <a class="btn btn--primary" href="#contacto">Escríbeme <svg class="icon" aria-hidden="true"><use href="#i-arrow-down"/></svg></a>
-        </div>
-        <noscript><p>Activa JavaScript para ver los servicios y sus ejemplos.</p></noscript>
+
+        <p class="macro__nota macro__leyenda"><span class="mejora">Verde</span>: mejoró frente al periodo anterior. <span class="empeora">Rojo</span>: empeoró. Gris: sin cambio. En inflación, tasa de interés y desempleo, bajar es mejora; en el PIB, subir. En la TRM el color solo indica si subió o bajó.</p>
+        <p class="macro__nota">Cifras oficiales revisadas el <span id="macro-revisado"></span>. Verifica en la fuente antes de usarlas para decidir.</p>
       </div>
     </section>
 
