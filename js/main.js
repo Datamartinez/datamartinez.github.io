@@ -1122,6 +1122,9 @@ function iniciarTrayectoria() {
     return `<li><strong>${esc(i.texto)}</strong>${i.detalle ? `<span>${esc(i.detalle)}</span>` : ''}${ver}</li>`;
   };
 
+  // En celular las funciones van plegadas para que las tarjetas queden parejas
+  const angosta = window.matchMedia('(max-width: 639px)');
+  angosta.addEventListener('change', () => $$('.entry__funciones', lista).forEach((d) => { d.open = !angosta.matches; }));
   let completa = false;
   const ocultas = entradas.filter((e) => !e.destacado).length;
   const mas = document.createElement('button');
@@ -1150,7 +1153,7 @@ function iniciarTrayectoria() {
         <h3>${esc(e.titulo)}</h3>
         ${e.entidad ? `<p class="entry__org">${esc(e.entidad)}</p>` : ''}
         ${e.descripcion ? `<p class="entry__text">${esc(e.descripcion)}</p>` : ''}
-        ${e.puntos?.length ? `<ul class="entry__points">${e.puntos.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+        ${e.puntos?.length ? `<details class="entry__funciones"${angosta.matches ? '' : ' open'}><summary>Ver funciones (${e.puntos.length})</summary><ul class="entry__points">${e.puntos.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></details>` : ''}
         ${e.imagen ? `<figure class="entry__photo"><img src="${esc(e.imagen.src)}" alt="${esc(e.imagen.alt)}" width="${e.imagen.ancho}" height="${e.imagen.alto}" loading="lazy"><figcaption>${esc(e.imagen.pie)}</figcaption></figure>` : ''}
         ${e.items?.length ? `<ul class="entry__items">${e.items.map(itemHTML).join('')}</ul>` : ''}
         ${e.enlace ? `<p class="entry__text"><a href="${esc(e.enlace)}" target="_blank" rel="noopener noreferrer">Ver soporte</a></p>` : ''}
@@ -1169,23 +1172,35 @@ function iniciarTrayectoria() {
   pintar('');
 }
 
-// En celular los servicios se deslizan de lado: la guía dice en cuál vas
-function iniciarGuiaServicios() {
-  const lista = $('#lista-servicios');
-  const guia = $('#guia-servicios');
-  if (!lista || !guia) return;
-  const tarjetas = $$('.service', lista);
-  let previo = 0;
+// En celular, las filas de tarjetas se deslizan de lado: la guía dice en cuál vas
+function guiaDeslizable(lista, guia, selector, texto) {
   const actualizar = () => {
-    const paso = tarjetas.length > 1 ? tarjetas[1].offsetLeft - tarjetas[0].offsetLeft : 0;
+    const tarjetas = $$(selector, lista);
+    const total = tarjetas.length;
+    const paso = total > 1 ? tarjetas[1].offsetLeft - tarjetas[0].offsetLeft : 0;
     const alFinal = lista.scrollLeft >= lista.scrollWidth - lista.clientWidth - 4 && lista.scrollLeft > 0;
-    const n = alFinal ? tarjetas.length : Math.min(tarjetas.length, Math.round(lista.scrollLeft / (paso || 1)) + 1);
-    if (n === previo) return;
-    previo = n;
-    guia.textContent = `Servicio ${n} de ${tarjetas.length} · desliza para ver los demás`;
+    const n = alFinal ? total : Math.min(total, Math.round(lista.scrollLeft / (paso || 1)) + 1);
+    const nuevo = total > 1 ? texto(n, total) : '';
+    if (guia.textContent !== nuevo) guia.textContent = nuevo;
   };
   lista.addEventListener('scroll', actualizar, { passive: true });
+  // Al filtrar o desplegar cambian las tarjetas: se vuelve a la primera
+  new MutationObserver(() => { lista.scrollLeft = 0; actualizar(); }).observe(lista, { childList: true });
   actualizar();
+}
+
+function iniciarGuias() {
+  const servicios = $('#lista-servicios');
+  const guiaServicios = $('#guia-servicios');
+  if (servicios && guiaServicios) guiaDeslizable(servicios, guiaServicios, '.service', (n, total) => `Servicio ${n} de ${total} · desliza para ver los demás`);
+
+  const trayectoria = $('#linea-tiempo');
+  if (!trayectoria || $('#trayectoria').hidden) return;
+  const guia = document.createElement('p');
+  guia.className = 'path__guia';
+  guia.setAttribute('aria-hidden', 'true');
+  trayectoria.before(guia);
+  guiaDeslizable(trayectoria, guia, '.entry', (n, total) => `${n} de ${total} · desliza para ver más`);
 }
 
 // En celular cada grupo de habilidades se pliega; en pantallas anchas se ve todo como siempre
@@ -1765,7 +1780,7 @@ iniciarTrayectoria();
 iniciarNavegacion();
 iniciarHabilidades();
 iniciarPlegadoHabilidades();
-iniciarGuiaServicios();
+iniciarGuias();
 iniciarAnimaciones();
 iniciarLectura();
 iniciarSobreMi();
