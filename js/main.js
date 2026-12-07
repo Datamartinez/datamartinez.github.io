@@ -384,12 +384,19 @@ function avisar(texto) {
 }
 
 /* B2. DATOS DEL SITIO ----------------------------------------------------- */
-// Botón flotante de WhatsApp: abre el chat con un mensaje inicial
+// WhatsApp (botón flotante y fila en Contacto): abre el chat con un mensaje inicial
 function iniciarWhatsApp() {
   const boton = $('#whatsapp');
   const numero = (SITIO.whatsapp || '').replace(/\D/g, '');
+  const enlace = `https://wa.me/${numero}?text=${encodeURIComponent(SITIO.whatsappMensaje || '')}`;
   boton.hidden = !numero;
-  if (numero) boton.href = `https://wa.me/${numero}?text=${encodeURIComponent(SITIO.whatsappMensaje || '')}`;
+  $$('[data-wa-item]').forEach((li) => { li.hidden = !numero; });
+  if (!numero) return;
+  boton.href = enlace;
+  $$('[data-wa]').forEach((a) => { a.href = enlace; });
+  // Colombia: +57 300 123 4567
+  const visible = /^57\d{10}$/.test(numero) ? `+57 ${numero.slice(2, 5)} ${numero.slice(5, 8)} ${numero.slice(8)}` : `+${numero}`;
+  $$('[data-wa-texto]').forEach((el) => { el.textContent = visible; });
 }
 
 // Verde si mejoró frente al periodo anterior, rojo si empeoró, gris si no cambió
