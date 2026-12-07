@@ -310,6 +310,16 @@ const TIPOS = {
 const TRAYECTORIA = [
   {
     tipo: 'experiencia', pendiente: false,
+    fecha: 'Dic 2026 – Actualidad',
+    destacado: true,
+    titulo: 'OTC Analyst',
+    entidad: 'Accenture',
+    descripcion: '',
+    puntos: [],                  // Funciones: pendientes de que el usuario las envíe
+    enlace: ''
+  },
+  {
+    tipo: 'experiencia', pendiente: false,
     fecha: 'Actualidad',         // Ej.: 'Ene 2026 – Actualidad'
     destacado: true,
     titulo: 'Analista Financiero',
