@@ -997,6 +997,34 @@ input[type="range"]:hover::-webkit-slider-thumb { transform: scale(1.15); }
   .skill-card.is-plegada ul { display: none; }
 }
 
+/* Celular: experiencia y formación como tarjetas deslizables, igual que los servicios */
+.path__guia { display: none; }
+.entry__funciones summary { display: none; }
+@media (max-width: 639px) {
+  .path__guia { display: block; margin-bottom: .75rem; font: 500 .75rem var(--mono); color: var(--ink-2); }
+  .timeline {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 86%;
+    gap: .85rem;
+    overflow: auto hidden;
+    padding-bottom: .25rem;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .timeline::before, .timeline__linea, .entry::before { display: none; }
+  .entry, .entry:last-child { min-width: 0; padding: 1.1rem; border: 1px solid var(--line); border-radius: 10px; background: var(--white); scroll-snap-align: start; }
+  .entry__photo img { aspect-ratio: 16 / 10; object-fit: cover; }
+  .entry__funciones summary { display: flex; align-items: center; min-height: 2.75rem; margin-top: .5rem; font-weight: 600; color: var(--blue); cursor: pointer; list-style: none; }
+  .entry__funciones summary::-webkit-details-marker { display: none; }
+  .entry__funciones summary::after { content: "+"; margin-left: .5rem; font: 500 1.1rem var(--mono); }
+  .entry__funciones[open] summary::after { content: "−"; }
+  .entry__items li { padding: .65rem .8rem; }
+  .path__grid { gap: 1.5rem; }
+  .timeline__mas { width: 100%; margin: 1rem 0 0; }
+}
+
 /* 10. CONTACTO --------------------------------------------------------------------- */
 .contact { padding-block: var(--section) clamp(4rem, 8vw, 7rem); color: var(--white); background: var(--navy); }
 .contact__grid { display: grid; gap: clamp(3rem, 6vw, 4rem); }
