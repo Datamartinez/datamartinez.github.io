@@ -37,7 +37,7 @@ const SITIO = {
   whatsapp: '573505698358',
   whatsappMensaje: 'Hola David, vi tu portafolio y me gustaría hablar contigo sobre tus servicios.',
   institucion: 'Fundación Universitaria CEIPA, 2025', // Ej.: 'Universidad X, 2024'
-  foto: 'assets/images/retrato-grado.webp', // Vertical, 4:5. Deja '' para no mostrar foto
+  foto: 'assets/images/retrato-grado.webp?v=2', // Vertical, 4:5. Deja '' para no mostrar foto
 
   hojaDeVida: {
     archivo: 'assets/documents/hoja-de-vida.pdf',
