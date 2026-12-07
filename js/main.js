@@ -997,7 +997,9 @@ function iniciarServiciosVivos(contenedor) {
       const propio = t.el.offsetParent === contenedor;
       const arriba = lista.top + t.el.offsetTop - (propio ? 0 : contenedor.offsetTop);
       const izquierda = t.el.offsetLeft - (propio ? 0 : contenedor.offsetLeft);
-      const turno = (izquierda / (lista.width || 1)) * vh * 0.08; // La columna izquierda va primero
+      // En celular las tarjetas van en una fila deslizable: todas se completan a la vez
+      const deslizable = contenedor.scrollWidth > contenedor.clientWidth + 4;
+      const turno = deslizable ? 0 : (izquierda / (lista.width || 1)) * vh * 0.08; // La columna izquierda va primero
       t.mover(limitar((vh * 0.95 - arriba - turno) / (vh * 0.32)));
     });
   });
@@ -1165,6 +1167,48 @@ function iniciarTrayectoria() {
     pintar(b.dataset.tipo);
   });
   pintar('');
+}
+
+// En celular los servicios se deslizan de lado: la guía dice en cuál vas
+function iniciarGuiaServicios() {
+  const lista = $('#lista-servicios');
+  const guia = $('#guia-servicios');
+  if (!lista || !guia) return;
+  const tarjetas = $$('.service', lista);
+  let previo = 0;
+  const actualizar = () => {
+    const paso = tarjetas.length > 1 ? tarjetas[1].offsetLeft - tarjetas[0].offsetLeft : 0;
+    const alFinal = lista.scrollLeft >= lista.scrollWidth - lista.clientWidth - 4 && lista.scrollLeft > 0;
+    const n = alFinal ? tarjetas.length : Math.min(tarjetas.length, Math.round(lista.scrollLeft / (paso || 1)) + 1);
+    if (n === previo) return;
+    previo = n;
+    guia.textContent = `Servicio ${n} de ${tarjetas.length} · desliza para ver los demás`;
+  };
+  lista.addEventListener('scroll', actualizar, { passive: true });
+  actualizar();
+}
+
+// En celular cada grupo de habilidades se pliega; en pantallas anchas se ve todo como siempre
+function iniciarPlegadoHabilidades() {
+  const angosta = window.matchMedia('(max-width: 639px)');
+  const grupos = $$('.skill-card').map((tarjeta, i) => {
+    const titulo = $('h3', tarjeta);
+    const boton = document.createElement('button');
+    boton.type = 'button';
+    boton.className = 'skill-card__toggle';
+    boton.textContent = titulo.textContent;
+    titulo.replaceChildren(boton);
+    return { tarjeta, boton, abierta: i === 0 };
+  });
+  const pintar = () => grupos.forEach(({ tarjeta, boton, abierta }) => {
+    boton.disabled = !angosta.matches;
+    tarjeta.classList.toggle('is-plegada', !abierta);
+    if (angosta.matches) boton.setAttribute('aria-expanded', String(abierta));
+    else boton.removeAttribute('aria-expanded');
+  });
+  grupos.forEach((g) => g.boton.addEventListener('click', () => { g.abierta = !g.abierta; pintar(); }));
+  angosta.addEventListener('change', pintar);
+  pintar();
 }
 
 /* B8. HABILIDADES, ANIMACIONES E INICIO -------------------------------------------------- */
@@ -1720,6 +1764,8 @@ iniciarIndicadores();
 iniciarTrayectoria();
 iniciarNavegacion();
 iniciarHabilidades();
+iniciarPlegadoHabilidades();
+iniciarGuiaServicios();
 iniciarAnimaciones();
 iniciarLectura();
 iniciarSobreMi();
