@@ -87,6 +87,13 @@ const PROYECTOS = [
     },
     descripcion: 'Presupuesto, flujo de caja e informes para la dirección. Entregable más reciente: el análisis financiero y de ejecución presupuestal de enero a octubre de 2026.',
     objetivo: 'Explicar a la dirección por qué el excedente quedó por debajo de lo previsto y qué decisiones conviene priorizar antes del presupuesto 2027.',
+    // El caso contado: se muestra al abrir el detalle, antes de las funciones. Sin cifras en pesos.
+    caso: [
+      ['El reto', 'A octubre de 2026 el excedente iba en el 55 % de lo presupuestado y la dirección necesitaba entender por qué antes de aprobar el presupuesto 2027. La información estaba en un reporte de Power BI de 11 hojas que no siempre coincidían entre sí.'],
+      ['Lo que hice', 'Extraje cada hoja y la verifiqué contra sus totales. Comparé presupuesto y ejecución por centro de costo y por sede, reconstruí ingresos y gastos operacionales de 2020 a 2026 para ver la tendencia y, antes de entregar, revisé cada diapositiva contra la fuente.'],
+      ['Lo que encontré', 'El faltante no era general: dos centros de costo explican el 88 % de los ingresos que faltaron, solo 13 de 28 centros cumplieron su meta y seis sedes operan con excedente negativo. Los ingresos no operacionales cayeron 30 % frente a 2025.'],
+      ['Lo que propuse', 'Una presentación de 21 diapositivas para la dirección con tres escenarios de cierre y seis decisiones priorizadas por urgencia, cada una con fecha sugerida. Para una inversión en activos que se está evaluando, sumé un estudio de depreciación a cinco años con supuestos sustentados en el Estatuto Tributario y las NIIF para PYMES, escenarios de vida útil y su efecto en el presupuesto.']
+    ],
     herramientas: ['Power BI', 'Excel', 'PowerPoint'],
     metodologia: [ // Funciones
       'Elaboración y seguimiento del presupuesto.',
@@ -837,7 +844,7 @@ const tarjetaProyecto = (p, i) => `
       <p>${esc(p.descripcion)}</p>
       ${herramientasHTML(p)}
       ${p.metas?.resumen ? `<p class="project__metas"><span>Metas 2027</span>${esc(p.metas.resumen)}</p>` : ''}
-      <button class="project__more" type="button" aria-haspopup="dialog" aria-label="Detalles del proyecto: ${esc(p.nombre)}">Detalles del proyecto ${icon('arrow-up-right')}</button>
+      <button class="project__more" type="button" aria-haspopup="dialog" aria-label="${p.caso?.length ? 'Ver el caso completo' : 'Detalles del proyecto'}: ${esc(p.nombre)}">${p.caso?.length ? 'Ver el caso completo' : 'Detalles del proyecto'} ${icon('arrow-up-right')}</button>
     </div>
   </article>`;
 
@@ -1083,11 +1090,13 @@ function abrirDetalle(p, origen) {
     <h2 id="modal-titulo">${esc(p.nombre)}</h2>
     <p class="modal__lead">${esc(p.descripcion)}</p>
     ${visual ? `<div class="modal__visual${esProfesional(p) ? ' is-ficha' : ''}">${visual}</div>${tablaHTML(p)}` : ''}
+    ${p.caso?.length ? `<section class="caso" aria-labelledby="caso-titulo"><h3 id="caso-titulo">El caso, en ${p.caso.length} pasos</h3>
+      <ol class="caso__pasos">${p.caso.map(([etapa, texto], i) => `<li><span class="caso__etapa">${String(i + 1).padStart(2, '0')} · ${esc(etapa)}</span><p>${esc(texto)}</p></li>`).join('')}</ol></section>` : ''}
     <div class="modal__facts">
       <div><h3>Objetivo</h3><p>${esc(p.objetivo)}</p></div>
       <div><h3>Herramientas</h3><p>${p.herramientas.map(esc).join(', ')}</p></div>
       <div><h3>${esProfesional(p) ? 'Funciones' : 'Metodología'}</h3>${listaHTML(p.metodologia)}</div>
-      ${p.informe ? `<div><h3>${esc(p.informe.titulo)}</h3>${listaHTML(p.informe.pasos)}</div>` : ''}
+      ${p.informe && !p.caso?.length ? `<div><h3>${esc(p.informe.titulo)}</h3>${listaHTML(p.informe.pasos)}</div>` : ''}
       ${resultados ? `<div class="${esProfesional(p) ? 'modal__facts-wide' : ''}">${resultados}</div>` : ''}
       ${p.metas?.items.length ? `<div class="modal__facts-wide"><h3>${esc(p.metas.titulo)}</h3>
         <ol class="metas">${p.metas.items.map(([plazo, meta]) => `<li><span class="metas__plazo">${esc(plazo)}</span><span>${esc(meta)}</span></li>`).join('')}</ol></div>` : ''}
