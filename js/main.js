@@ -75,7 +75,7 @@ const SITIO = {
    --------------------------------------------------------------------- */
 const PROYECTOS = [
   {
-    nombre: 'Consultoría financiera',
+    nombre: 'Prospectiva y presupuesto 2027',
     estado: 'profesional',
     cliente: 'Ministerio Verdad y Vida',
     rol: 'Consultor financiero',
