@@ -335,7 +335,7 @@ const TRAYECTORIA = [
     tipo: 'experiencia', pendiente: false,
     fecha: 'Feb 2025 – Nov 2025',
     destacado: true,
-    titulo: 'Auxiliar de Cartera Poblacional',
+    titulo: 'Analista de Cartera Poblacional',
     entidad: 'ESE Hospital Marco Fidel Suárez',
     descripcion: '',
     puntos: [
