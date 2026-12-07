@@ -1106,6 +1106,16 @@ input[type="range"]:hover::-webkit-slider-thumb { transform: scale(1.15); }
 @media (min-width: 560px) {
   .modal__facts .metas li { grid-template-columns: 9rem minmax(0, 1fr); align-items: baseline; }
 }
+/* Caso contado de un proyecto profesional: reto → lo que hice → hallazgos → propuesta */
+.caso { margin-top: 2rem; }
+.caso h3 { font-size: 1.0625rem; }
+.caso__pasos { display: grid; gap: 1rem; margin-top: .9rem; list-style: none; }
+.caso__pasos li { padding: .9rem 1rem 1rem; border-left: 3px solid var(--teal); border-radius: 0 var(--radius) var(--radius) 0; background: #F8FAFC; }
+.caso__etapa { font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #0F766E; }
+.caso__pasos p { margin-top: .35rem; color: #334155; }
+@media (min-width: 720px) {
+  .caso__pasos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 .modal__links { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2rem; }
 .modal__empty { font-size: var(--fs-s); color: var(--ink-2); }
 
