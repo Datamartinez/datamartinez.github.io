@@ -10,8 +10,8 @@
        Los buscadores y las redes sociales leen estas etiquetas
        directamente del HTML, sin ejecutar JavaScript.
        =========================================================== -->
-  <title>DaTa Martínez | Finanzas, datos y tecnología</title>
-  <meta name="description" content="David Taborda Martínez, Administrador Financiero. Análisis financiero, planeación y análisis de datos con Excel, Power BI, Python y SQL.">
+  <title>DaTa Martínez | Analista financiero en Medellín</title>
+  <meta name="description" content="David Taborda Martínez, analista financiero en Medellín. Análisis financiero, presupuesto, financiación y modelación con Excel, Power BI, Python y SQL.">
   <meta name="author" content="David Taborda Martínez (DaTa Martínez)">
   <meta name="theme-color" content="#0B1220">
 
@@ -19,7 +19,7 @@
        Dirección del sitio: si compras un dominio propio, cámbiala aquí. -->
   <meta property="og:type" content="website">
   <meta property="og:locale" content="es_CO">
-  <meta property="og:title" content="DaTa Martínez | Finanzas, datos y tecnología">
+  <meta property="og:title" content="DaTa Martínez | Analista financiero en Medellín">
   <meta property="og:description" content="Transformo datos financieros en información estratégica para optimizar recursos, identificar oportunidades y facilitar la toma de decisiones.">
   <meta property="og:url" content="https://datamartinez.vercel.app/">
   <meta property="og:image" content="https://datamartinez.vercel.app/assets/images/og-cover.png">
@@ -37,10 +37,22 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&family=Fira+Code:wght@400;500&display=swap">
   <!-- Cambia ?v= en cada publicación para que los navegadores descarguen la versión nueva -->
-  <link rel="stylesheet" href="css/styles.css?v=20261207g">
+  <link rel="stylesheet" href="css/styles.css?v=20261207h">
 
   <!-- Chart.js se carga desde main.js solo cuando la sección de proyectos se acerca a la pantalla. -->
-  <script src="js/main.js?v=20261207g" defer></script>
+  <script src="js/main.js?v=20261207h" defer></script>
+
+  <!-- Estadísticas de visitas (Vercel Web Analytics, sin cookies). Solo en la dirección oficial;
+       requiere activar Analytics en el panel del proyecto en Vercel. -->
+  <script>
+    if (location.hostname === 'datamartinez.vercel.app') {
+      window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+      const s = document.createElement('script');
+      s.defer = true;
+      s.src = '/_vercel/insights/script.js';
+      document.head.appendChild(s);
+    }
+  </script>
 
   <script type="application/ld+json">
   {
@@ -52,6 +64,7 @@
     "worksFor": { "@type": "GovernmentOrganization", "name": "Alcaldía de Bello" },
     "alumniOf": { "@type": "CollegeOrUniversity", "name": "Fundación Universitaria CEIPA" },
     "url": "https://datamartinez.vercel.app/",
+    "address": { "@type": "PostalAddress", "addressLocality": "Medellín", "addressRegion": "Antioquia", "addressCountry": "CO" },
     "sameAs": ["https://www.linkedin.com/in/david-taborda-martinez-916a241b3/", "https://github.com/Datamartinez"],
     "description": "Análisis financiero, análisis de datos, planeación financiera y optimización de recursos.",
     "knowsAbout": ["Análisis financiero", "Planeación financiera", "Presupuestos", "Análisis de datos", "Inteligencia de negocios", "Excel", "Power BI", "Python", "SQL"]
@@ -188,7 +201,7 @@
       <div class="wrap">
         <div class="about__grid">
           <div class="about__main">
-            <h2 class="display" id="t-sobre-mi" data-reveal>Uno <span class="clave">criterio financiero</span> y herramientas de <span class="clave">datos</span> para explicar qué dicen las <span class="clave">cifras</span>.</h2>
+            <h2 class="display" id="t-sobre-mi" data-reveal>Combino <span class="clave">criterio financiero</span> con herramientas de <span class="clave">datos</span> para explicar qué dicen las <span class="clave">cifras</span>.</h2>
 
             <div class="prose" data-reveal>
               <p class="about__name" data-bind="nombreCompleto">David Taborda Martínez</p>
@@ -235,14 +248,14 @@
               <g fill="#64748B"><rect x="106" y="12" width="26" height="14" rx="2"/><rect x="147" y="26" width="26" height="12" rx="2"/><rect x="229" y="22" width="26" height="8" rx="2"/></g>
               <path d="M0 80.5h320" stroke="#334155"/>
             </svg>
-            <h3>Financial Management</h3>
+            <h3>Gestión financiera</h3>
             <ul>
-              <li><button type="button" data-skill="fa" data-rel="fs da excel pbi"><svg class="icon" aria-hidden="true"><use href="#i-line"/></svg>Financial Analysis</button></li>
-              <li><button type="button" data-skill="bf" data-rel="fp fm excel"><svg class="icon" aria-hidden="true"><use href="#i-wallet"/></svg>Budgeting &amp; Forecasting</button></li>
-              <li><button type="button" data-skill="fp" data-rel="bf fm ddd excel"><svg class="icon" aria-hidden="true"><use href="#i-target"/></svg>Financial Planning</button></li>
-              <li><button type="button" data-skill="ra" data-rel="stat fm python"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>Risk Analysis</button></li>
-              <li><button type="button" data-skill="fs" data-rel="fa excel"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg>Financial Statements</button></li>
-              <li><button type="button" data-skill="fm" data-rel="fp bf excel python"><svg class="icon" aria-hidden="true"><use href="#i-sliders"/></svg>Financial Modeling</button></li>
+              <li><button type="button" data-skill="fa" data-rel="fs da excel pbi"><svg class="icon" aria-hidden="true"><use href="#i-line"/></svg>Análisis financiero</button></li>
+              <li><button type="button" data-skill="bf" data-rel="fp fm excel"><svg class="icon" aria-hidden="true"><use href="#i-wallet"/></svg>Presupuestos y proyecciones</button></li>
+              <li><button type="button" data-skill="fp" data-rel="bf fm ddd excel"><svg class="icon" aria-hidden="true"><use href="#i-target"/></svg>Planeación financiera</button></li>
+              <li><button type="button" data-skill="ra" data-rel="stat fm python"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>Análisis de riesgos</button></li>
+              <li><button type="button" data-skill="fs" data-rel="fa excel"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg>Estados financieros</button></li>
+              <li><button type="button" data-skill="fm" data-rel="fp bf excel python"><svg class="icon" aria-hidden="true"><use href="#i-sliders"/></svg>Modelación financiera</button></li>
             </ul>
           </article>
 
@@ -251,13 +264,13 @@
               <path d="M16 78 304 18" stroke="#14B8A6" stroke-width="2"/>
               <g fill="#5B8CFF"><circle cx="34" cy="66" r="4"/><circle cx="58" cy="76" r="4"/><circle cx="82" cy="56" r="4"/><circle cx="104" cy="66" r="4"/><circle cx="128" cy="46" r="4"/><circle cx="150" cy="58" r="4"/><circle cx="176" cy="36" r="4"/><circle cx="198" cy="50" r="4"/><circle cx="222" cy="28" r="4"/><circle cx="246" cy="38" r="4"/><circle cx="272" cy="18" r="4"/><circle cx="294" cy="28" r="4"/></g>
             </svg>
-            <h3>Data Analytics</h3>
+            <h3>Analítica de datos</h3>
             <ul>
-              <li><button type="button" data-skill="da" data-rel="python sql excel"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>Data Analysis</button></li>
-              <li><button type="button" data-skill="stat" data-rel="python excel ra"><svg class="icon" aria-hidden="true"><use href="#i-sigma"/></svg>Statistical Analysis</button></li>
-              <li><button type="button" data-skill="dv" data-rel="pbi python js"><svg class="icon" aria-hidden="true"><use href="#i-bars"/></svg>Data Visualization</button></li>
-              <li><button type="button" data-skill="bi" data-rel="pbi sql dv"><svg class="icon" aria-hidden="true"><use href="#i-dashboard"/></svg>Business Intelligence</button></li>
-              <li><button type="button" data-skill="ddd" data-rel="bi fa fp"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Data-Driven Decision Making</button></li>
+              <li><button type="button" data-skill="da" data-rel="python sql excel"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>Análisis de datos</button></li>
+              <li><button type="button" data-skill="stat" data-rel="python excel ra"><svg class="icon" aria-hidden="true"><use href="#i-sigma"/></svg>Análisis estadístico</button></li>
+              <li><button type="button" data-skill="dv" data-rel="pbi python js"><svg class="icon" aria-hidden="true"><use href="#i-bars"/></svg>Visualización de datos</button></li>
+              <li><button type="button" data-skill="bi" data-rel="pbi sql dv"><svg class="icon" aria-hidden="true"><use href="#i-dashboard"/></svg>Inteligencia de negocios</button></li>
+              <li><button type="button" data-skill="ddd" data-rel="bi fa fp"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Decisiones basadas en datos</button></li>
             </ul>
           </article>
 
@@ -268,7 +281,7 @@
               <g fill="#5B8CFF"><rect x="98" y="45" width="34" height="6" rx="2"/><rect x="242" y="66" width="30" height="6" rx="2"/></g>
               <rect x="232.5" y="37.5" width="72" height="21" fill="none" stroke="#14B8A6" stroke-width="2"/><rect x="242" y="45" width="52" height="6" rx="2" fill="#14B8A6"/>
             </svg>
-            <h3>Tech Stack</h3>
+            <h3>Herramientas</h3>
             <ul>
               <li><button type="button" data-skill="excel" data-rel=""><svg class="icon" aria-hidden="true"><use href="#i-table"/></svg>Microsoft Excel</button></li>
               <li><button type="button" data-skill="pbi" data-rel=""><svg class="icon" aria-hidden="true"><use href="#i-growth"/></svg>Power BI</button></li>
@@ -342,6 +355,13 @@
               <span><small>Correo electrónico</small><span data-link-text="correo">Por completar</span></span>
             </a>
             <button class="copy" id="copiar-correo" type="button" aria-label="Copiar correo electrónico"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg></button>
+          </li>
+          <li data-wa-item hidden>
+            <a data-wa href="#contacto" target="_blank" rel="noopener noreferrer">
+              <svg class="icon" aria-hidden="true"><use href="#i-whatsapp"/></svg>
+              <span><small>WhatsApp</small><span data-wa-texto></span></span>
+              <svg class="icon contact__go" aria-hidden="true"><use href="#i-arrow-up-right"/></svg>
+            </a>
           </li>
           <li>
             <a data-link="linkedin" href="#contacto">
