@@ -78,7 +78,6 @@ const PROYECTOS = [
     nombre: 'Consultoría financiera',
     estado: 'profesional',
     cliente: 'Ministerio Verdad y Vida',
-    logo: 'assets/images/logo-mvv.webp',
     rol: 'Consultor financiero',
     periodo: '2026',
     enCurso: true,
@@ -131,7 +130,7 @@ const PROYECTOS = [
         ['Cada trimestre', 'Seguimiento a las seis decisiones priorizadas en el informe de octubre, con su avance reportado a la dirección.']
       ]
     },
-    enlaces: []
+    enlaces: [{ texto: 'Visitar mvv.org.co', url: 'https://mvv.org.co/' }]
   },
   {
     nombre: 'Diagnóstico financiero y rumbo 2027',
