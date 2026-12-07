@@ -64,7 +64,9 @@ const SITIO = {
    con una ficha (cliente, rol, periodo) en lugar de gráfico. En ellos
    'metodologia' se titula "Funciones", 'resultados' se titula "Hallazgos
    principales" y no se muestra un resultado esperado. Opcionales:
-   indicadores: { titulo, filas: [['Etiqueta', porcentaje]] } barras en la ficha
+   indicadores: { titulo, filas: [['Etiqueta', porcentaje]], nota, sinAlerta } barras en la ficha.
+               nota = qué significa 100 % (por defecto "lo presupuestado");
+               sinAlerta = true para no marcar en rojo las barras bajo 75 %
    informe:     { titulo, pasos: [...] } método de un entregable concreto
    logo:        ruta del logo del cliente; se muestra sobre fondo blanco y
                siempre a la misma altura (--logo-alto en styles.css)
@@ -130,6 +132,44 @@ const PROYECTOS = [
       ]
     },
     enlaces: []
+  },
+  {
+    nombre: 'Diagnóstico financiero y rumbo 2027',
+    estado: 'profesional',
+    cliente: 'Contaduría Albadan Duque',
+    rol: 'Consultor financiero',
+    periodo: 'Noviembre 2026',
+    // Solo porcentajes y múltiplos; sin nombres de los clientes de la firma
+    indicadores: {
+      titulo: 'Ingreso mensual recurrente de la firma en 2026',
+      filas: [['Enero', 35.4], ['Junio', 64.6], ['Agosto', 82.3], ['Diciembre', 100]],
+      nota: '100 % = ingreso mensual de diciembre',
+      sinAlerta: true
+    },
+    descripcion: 'Diagnóstico de una firma contable que casi triplicó su ingreso mensual en 2026, y ruta para que sus ingresos de 2027 sean tres veces los de 2026.',
+    objetivo: 'Entender de dónde vino el crecimiento de 2026 y qué tendría que pasar para triplicar los ingresos en 2027.',
+    caso: [
+      ['El reto', 'El ingreso mensual recurrente de la firma creció 182 % entre enero y diciembre de 2026, y los socios se propusieron que los ingresos de 2027 fueran tres veces los de 2026. Solo había un informe preliminar de ingresos; no existía un estado de resultados.'],
+      ['Lo que hice', 'Reconstruí el ingreso mes a mes y por cliente, separé lo recurrente de lo extraordinario y construí un modelo de escenarios editable para 2027 (inercia, ritmo actual y meta) que incluye el costo de un plan de referidos y el salario de un socio. También revisé el portafolio y los precios publicados en su sitio web.'],
+      ['Lo que encontré', 'El 81 % del crecimiento vino de clientes nuevos y dos clientes concentran el 56 % del ingreso mensual, el principal riesgo. Mantener el ritmo de ventas de 2026 solo llevaría a 2,2 veces: la meta exige un cliente nuevo cada seis semanas con una mensualidad cerca de 35 % mayor. Vendiendo solo el plan de entrada harían falta hasta 6,5 veces más clientes.'],
+      ['Lo que propuse', 'Cinco decisiones con fecha: cerrar la contabilidad real, medir horas por cliente, ordenar y subir precios, proteger a los clientes grandes con contratos (bajar el peso de los dos mayores del 56 % al 35 %) y construir un motor de ventas con referidos. Además, cinco mejoras para su sitio web, como mostrar casos reales y un formulario para el diagnóstico gratuito.']
+    ],
+    herramientas: ['Excel'],
+    metodologia: [ // Funciones
+      'Reconstrucción del ingreso mensual de 2026 por cliente, a partir del informe preliminar.',
+      'Análisis de crecimiento, concentración de clientes y rentabilidad pro forma.',
+      'Modelo de escenarios 2027 editable, con plan de referidos y su efecto en el ingreso.',
+      'Revisión del portafolio y la propuesta de valor publicados por la firma.'
+    ],
+    resultados: [
+      'Ingreso mensual recurrente: +182 % de enero a diciembre de 2026; el segundo semestre generó 2,6 veces lo del primero.',
+      'El 81 % del aumento vino de clientes nuevos (uno cada dos meses) y el 19 % de clientes actuales.',
+      'Los dos mayores clientes pesan el 56 % del ingreso mensual y los tres mayores, el 74 %.',
+      'Escenarios 2027: sin clientes nuevos, 1,5 veces 2026; al ritmo actual, 2,2 veces; solo el escenario de meta llega a 3 veces.',
+      'El límite real será la capacidad de los dos socios: hacia mitad de 2027 probablemente se necesite un auxiliar contable.',
+      'Sin estado de resultados no se pueden confirmar márgenes: cerrar la contabilidad real es el primer paso.'
+    ],
+    enlaces: [{ texto: 'Visitar albadanduque.co', url: 'https://albadanduque.co' }]
   },
 ];
 
@@ -804,8 +844,8 @@ function fichaHTML(p) {
   return `${logo}<dl class="ficha">${fila('Cliente', esc(p.cliente || ''))}${fila('Rol', esc(p.rol || ''))}${fila('Periodo', periodo)}</dl>
     ${ind ? `<figure class="ficha__barras">
       <figcaption>${esc(ind.titulo)}</figcaption>
-      <dl>${ind.filas.map(([k, v]) => `<div${v < 75 ? ' class="is-baja"' : ''}><dt>${esc(k)}</dt><dd><span class="ficha__pista"><span style="width:${Math.min(v, 100)}%"></span></span><b>${pct(v)}</b></dd></div>`).join('')}</dl>
-      <p>100 % = lo presupuestado</p>
+      <dl>${ind.filas.map(([k, v]) => `<div${!ind.sinAlerta && v < 75 ? ' class="is-baja"' : ''}><dt>${esc(k)}</dt><dd><span class="ficha__pista"><span style="width:${Math.min(v, 100)}%"></span></span><b>${pct(v)}</b></dd></div>`).join('')}</dl>
+      <p>${esc(ind.nota || '100 % = lo presupuestado')}</p>
     </figure>`
     : p.ejes?.length ? `<ol class="ficha__ejes" aria-label="Ejes del trabajo">${p.ejes.map((e) => `<li>${esc(e)}</li>`).join('')}</ol>` : ''}`;
 }
@@ -1587,7 +1627,7 @@ function iniciarProyectosVivos() {
         : `perspective(1400px) translateY(${(falta * 48 - (conMouse ? 4 : 0)).toFixed(1)}px) rotateX(${(falta * 8 - t.my * INCLINA * 2).toFixed(2)}deg) rotateY(${(t.mx * INCLINA * 2).toFixed(2)}deg)`;
     };
     const llenar = (k) => filas.forEach((f, i) => {
-      const propio = limitar(k * 1.4 - i * 0.2); // Ingresos, luego gastos, luego excedente
+      const propio = limitar(k * (1 + 0.2 * (filas.length - 1)) - i * 0.2); // Una barra tras otra; todas completas en k = 1
       f.barra.style.transform = `scaleX(${propio.toFixed(3)})`;
       f.cifra.textContent = propio >= 1 ? f.texto : formato(f.valor * propio);
     });
