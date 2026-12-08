@@ -83,16 +83,17 @@ const PROYECTOS = [
     enCurso: true,
     // Solo porcentajes: el ministerio no publica sus cifras
     indicadores: {
-      titulo: 'Ejecución frente al presupuesto, enero a octubre de 2026',
-      filas: [['Ingresos', 90.5], ['Gastos', 93.0], ['Excedente', 55]]
+      titulo: 'Ingresos y gastos, enero a octubre de 2026 frente a 2025',
+      filas: [['Ingresos', 101.6], ['Gastos', 99.1]],
+      nota: '100 % = lo del mismo periodo de 2025'
     },
     descripcion: 'Presupuesto, flujo de caja e informes para la dirección. Entregable más reciente: el análisis financiero y de ejecución presupuestal de enero a octubre de 2026.',
-    objetivo: 'Explicar a la dirección por qué el excedente quedó por debajo de lo previsto y qué decisiones conviene priorizar antes del presupuesto 2027.',
+    objetivo: 'Explicar a la dirección cómo cambiaron ingresos y gastos frente a 2025, qué está detrás de esa diferencia y qué decisiones conviene priorizar antes del presupuesto 2027.',
     // El caso contado: se muestra al abrir el detalle, antes de las funciones. Sin cifras en pesos.
     caso: [
-      ['El reto', 'A octubre de 2026 el excedente iba en el 55 % de lo presupuestado y la dirección necesitaba entender por qué antes de aprobar el presupuesto 2027. La información estaba en un reporte de Power BI de 11 hojas que no siempre coincidían entre sí.'],
-      ['Lo que hice', 'Extraje cada hoja y la verifiqué contra sus totales. Comparé presupuesto y ejecución por centro de costo y por sede, reconstruí ingresos y gastos operacionales de 2020 a 2026 para ver la tendencia y, antes de entregar, revisé cada diapositiva contra la fuente.'],
-      ['Lo que encontré', 'El faltante no era general: dos centros de costo explican el 88 % de los ingresos que faltaron, solo 13 de 28 centros cumplieron su meta y seis sedes operan con excedente negativo. Los ingresos no operacionales cayeron 30 % frente a 2025.'],
+      ['El reto', 'De enero a octubre de 2026 la dirección necesitaba saber si las finanzas mejoraban frente a 2025 y por qué unas unidades crecían mientras otras caían, antes de aprobar el presupuesto 2027. La información estaba en un reporte de Power BI de 11 hojas que no siempre coincidían entre sí.'],
+      ['Lo que hice', 'Extraje cada hoja y la verifiqué contra sus totales. Comparé ingresos y gastos de 2026 con los mismos meses de 2025 por unidad y por sede, reconstruí ingresos y gastos operacionales de 2020 a 2026 para ver la tendencia y, antes de entregar, revisé cada diapositiva contra la fuente.'],
+      ['Lo que encontré', 'Los ingresos crecieron 1,6 % y los gastos bajaron 0,9 % frente a 2025, así que el margen de excedente pasó de 1,6 % a 4,0 %. El crecimiento no fue parejo: algunas sedes subieron más de 20 % y otras cayeron, y los ingresos no operacionales bajaron 30 % frente a 2025.'],
       ['Lo que propuse', 'Una presentación de 21 diapositivas para la dirección con tres escenarios de cierre y seis decisiones priorizadas por urgencia, cada una con fecha sugerida. Para una inversión en activos que se está evaluando, sumé un estudio de depreciación a cinco años con supuestos sustentados en el Estatuto Tributario y las NIIF para PYMES, escenarios de vida útil y su efecto en el presupuesto.']
     ],
     herramientas: ['Power BI', 'Excel', 'PowerPoint'],
@@ -105,15 +106,15 @@ const PROYECTOS = [
       titulo: 'Cómo hice el informe de enero a octubre',
       pasos: [
         'Extracción de las 11 hojas del reporte de Power BI y verificación contra sus totales.',
-        'Comparación entre presupuesto y ejecución por centro de costo y por sede.',
+        'Comparación de ingresos y gastos de 2026 frente a 2025 por unidad y por sede.',
         'Tendencia del excedente frente a los mismos meses de 2020 a 2025.',
         'Revisión de la composición de los pasivos.',
         'Tres escenarios para el cierre del año.'
       ]
     },
     resultados: [
-      'Ingresos al 90,5 % y gastos al 93,0 % del presupuesto: el excedente llegó al 55 % de lo previsto.',
-      'Dos centros de costo explican el 88 % del faltante de ingresos; 13 de 28 centros cumplieron su meta.',
+      'Ingresos 1,6 % por encima de 2025 y gastos 0,9 % por debajo, de enero a octubre.',
+      'El crecimiento de ingresos no fue parejo: algunas sedes crecieron más de 20 % y otras cayeron.',
       'El margen de excedente pasó de 1,6 % a 4,0 % frente a 2025, mientras los ingresos no operacionales cayeron 30 %.',
       'Identifiqué y documenté diferencias entre hojas del reporte fuente antes de concluir.',
       'Cerré con seis decisiones priorizadas por urgencia, cada una con fecha sugerida.'
