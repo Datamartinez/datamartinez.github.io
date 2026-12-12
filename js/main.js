@@ -320,7 +320,7 @@ const TRAYECTORIA = [
   },
   {
     tipo: 'experiencia', pendiente: false,
-    fecha: 'Actualidad',         // Ej.: 'Ene 2026 – Actualidad'
+    fecha: 'Dic 2026 – Actualidad',
     destacado: true,
     titulo: 'Analista Financiero',
     entidad: 'Gerencia de Proyectos Especiales, Alcaldía de Bello, Antioquia',
@@ -854,7 +854,7 @@ function fichaHTML(p) {
   return `${logo}<dl class="ficha">${fila('Cliente', esc(p.cliente || ''))}${fila('Rol', esc(p.rol || ''))}${fila('Periodo', periodo)}</dl>
     ${ind ? `<figure class="ficha__barras">
       <figcaption>${esc(ind.titulo)}</figcaption>
-      <dl>${ind.filas.map(([k, v]) => `<div${!ind.sinAlerta && v < 75 ? ' class="is-baja"' : ''}><dt>${esc(k)}</dt><dd><span class="ficha__pista"><span style="width:${Math.min(v, 100)}%"></span></span><b>${pct(v)}</b></dd></div>`).join('')}</dl>
+      <dl>${ind.filas.map(([k, v]) => `<div${!ind.sinAlerta && v < 75 ? ' class="is-baja"' : ''}><dt>${esc(k)}</dt><dd><span class="ficha__pista"><span style="width:${Math.min(v, 100)}%"></span></span><b aria-hidden="true">${pct(v)}</b><span class="sr-only">${pct(v)}</span></dd></div>`).join('')}</dl>
       <p>${esc(ind.nota || '100 % = lo presupuestado')}</p>
     </figure>`
     : p.ejes?.length ? `<ol class="ficha__ejes" aria-label="Ejes del trabajo">${p.ejes.map((e) => `<li>${esc(e)}</li>`).join('')}</ol>` : ''}`;
@@ -1466,7 +1466,7 @@ function iniciarPortada() {
     const el = document.createElement('div');
     el.className = 'giro';
     el.innerHTML = `<span class="giro__num">SERVICIO ${String(n + 1).padStart(2, '0')}</span>
-      <h3>${esc(s.nombre)}</h3><svg viewBox="0 0 200 72" preserveAspectRatio="none">${MINI[s.grafico] || ''}</svg>
+      <p class="giro__titulo">${esc(s.nombre)}</p><svg viewBox="0 0 200 72" preserveAspectRatio="none">${MINI[s.grafico] || ''}</svg>
       <p class="giro__pie">Ejemplo · datos simulados</p>`;
     anillo.append(el);
     return el;
