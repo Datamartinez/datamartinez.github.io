@@ -38,13 +38,15 @@ const SITIO = {
   nombreCompleto: 'David Taborda Martínez', // Sobre mí y pie de página
 
   // Deja '' en lo que todavía no tengas: aparecerá como "por completar".
-  correo: 'davidtaborda2000@gmail.com', // Ej.: 'nombre@correo.com'
+  // Correo y WhatsApp van partidos para que los robots que buscan direcciones en el código no los reconozcan.
+  // Correo: ['usuario', 'dominio'], se une con @. Si no tienes, deja ''.
+  correo: ['davidtaborda2000', 'gmail.com'].join('@'),
   linkedin: 'https://www.linkedin.com/in/david-taborda-martinez-916a241b3/', // Ej.: 'https://www.linkedin.com/in/tu-usuario'
   github: 'https://github.com/Datamartinez', // Ej.: 'https://github.com/tu-usuario'
 
-  // WhatsApp: número con indicativo del país, solo dígitos (Colombia = 57).
-  // Ej.: '573001234567'. Si queda '', el botón flotante no aparece.
-  whatsapp: '573505698358',
+  // WhatsApp: número con indicativo del país, en grupos de dígitos (Colombia = 57).
+  // Ej.: ['57', '300', '123', '4567']. Si queda '', el botón flotante no aparece.
+  whatsapp: ['57', '350', '569', '8358'].join(''),
   whatsappMensaje: 'Hola David, vi tu portafolio y me gustaría hablar contigo sobre tus servicios.',
   institucion: 'Fundación Universitaria CEIPA, 2025', // Ej.: 'Universidad X, 2024'
   foto: 'assets/images/retrato-grado.webp?v=2', // Vertical, 4:5. Deja '' para no mostrar foto
