@@ -326,11 +326,11 @@ const TRAYECTORIA = [
     destacado: true,
     titulo: 'OTC Analyst',
     entidad: 'Accenture',
-    descripcion: 'Order to Cash, subproceso de cobranza (Collections).',
+    descripcion: 'Order to Cash, subproceso de aplicación de pagos (Cash Application).',
     puntos: [
-      'Seguimiento de cartera por vencer y vencida, con contacto a clientes por correo y teléfono.',
-      'Negociación, registro y seguimiento de acuerdos y promesas de pago.',
-      'Reporte de deudas vencidas y gestión de reclamación (dunning) para la recuperación oportuna del efectivo.'
+      'Conciliación bancaria diaria: cruce de los ingresos recibidos con las facturas emitidas.',
+      'Aplicación de los pagos recibidos en el ERP y depuración de saldos y efectivo no asignado.',
+      'Apoyo a los cierres contables mensuales y trimestrales para que los registros cuadren.'
     ],
     enlace: ''
   },
