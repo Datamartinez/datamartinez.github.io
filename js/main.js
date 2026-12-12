@@ -326,8 +326,12 @@ const TRAYECTORIA = [
     destacado: true,
     titulo: 'OTC Analyst',
     entidad: 'Accenture',
-    descripcion: '',
-    puntos: [],                  // Funciones: pendientes de que el usuario las envíe
+    descripcion: 'Order to Cash, subproceso de cobranza (Collections).',
+    puntos: [
+      'Seguimiento de cartera por vencer y vencida, con contacto a clientes por correo y teléfono.',
+      'Negociación, registro y seguimiento de acuerdos y promesas de pago.',
+      'Reporte de deudas vencidas y gestión de reclamación (dunning) para la recuperación oportuna del efectivo.'
+    ],
     enlace: ''
   },
   {
@@ -336,8 +340,13 @@ const TRAYECTORIA = [
     destacado: true,
     titulo: 'Analista Financiero',
     entidad: 'Gerencia de Proyectos Especiales, Alcaldía de Bello, Antioquia',
-    descripcion: '',
-    puntos: [],                  // Funciones y logros que puedas sustentar
+    descripcion: 'Presupuestos de obra pública para proyectos de infraestructura del municipio, como cerramientos y parques lineales.',
+    puntos: [
+      'Elaboración de presupuestos de obra: análisis de precios unitarios (APU), memorias de cantidades, insumos y mano de obra.',
+      'Cálculo y verificación de AIU e interventoría, y comparación del total frente al tope presupuestal de cada proyecto.',
+      'Registro de supuestos y del nivel de soporte de cada precio, para la trazabilidad ante auditoría.',
+      'Cronogramas de obra e integración de costos de gestión social, ambiental y SST, y del plan de manejo de tránsito.'
+    ],
     imagen: { src: 'assets/images/equipo-alcaldia.webp', ancho: 895, alto: 559,
       alt: 'Tres personas sentadas en una reunión, dos de ellas con chaleco de la Alcaldía de Bello',
       pie: 'Jornada de trabajo, Alcaldía de Bello' },
