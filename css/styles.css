@@ -326,7 +326,7 @@ main:focus { outline: none; }
   will-change: transform, opacity;
 }
 .giro__num { font: 500 .625rem var(--mono); letter-spacing: .08em; color: var(--teal-hi); }
-.giro h3 { margin: .3rem 0 .55rem; font-size: .875rem; font-weight: 700; line-height: 1.25; letter-spacing: -.01em; }
+.giro__titulo { margin: .3rem 0 .55rem; font-size: .875rem; font-weight: 700; line-height: 1.25; letter-spacing: -.01em; }
 .giro svg { display: block; width: 100%; height: 4.6rem; }
 .giro__pie { margin-top: .5rem; font: 400 .5625rem var(--mono); color: #64748B; }
 .mg-eje { stroke: rgba(148, 163, 184, .25); stroke-width: 1; }
@@ -433,7 +433,7 @@ main:focus { outline: none; }
 @media (max-width: 700px) {
   .giro { --w: 11.5rem; top: -4.6rem; padding: .7rem .75rem; }
   .giro svg { height: 3.6rem; }
-  .hero__velo { background: radial-gradient(ellipse 75% 40% at 50% 50%, rgba(11, 18, 32, .95) 38%, rgba(11, 18, 32, 0) 100%); }
+  .hero__velo { background: radial-gradient(ellipse 95% 58% at 50% 52%, rgba(11, 18, 32, .96) 52%, rgba(11, 18, 32, 0) 100%); }
 }
 @media (prefers-reduced-motion: reduce) {
   .hero__frase span { transition: none; }
@@ -663,7 +663,9 @@ input[type="range"]:hover::-webkit-slider-thumb { transform: scale(1.15); }
 .macro__leyenda + .macro__nota { margin-top: .35rem; }
 .macro__periodo { font-size: var(--fs-s); font-weight: 600; }
 .macro__detalle { font-size: .8125rem; color: var(--ink-2); }
-.macro__lista a { margin-top: auto; padding-top: .5rem; font-size: .8125rem; font-weight: 600; color: var(--blue); }
+.macro__lista a { display: inline-flex; align-items: center; align-self: flex-start; min-height: 2.75rem; margin-top: auto; padding-top: .25rem; font-size: .8125rem; font-weight: 600; color: var(--blue); }
+/* Texto solo para lectores de pantalla y buscadores */
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .macro__nota { margin-top: 1.25rem; font-size: .8125rem; color: var(--ink-2); }
 @media (prefers-reduced-motion: no-preference) {
   .macro__estado.is-vivo::before { animation: mc-pulso 1.8s ease-out infinite; }
