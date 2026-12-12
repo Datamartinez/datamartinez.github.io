@@ -267,11 +267,11 @@ const SERVICIOS = [
    mejorSi: 'baja' o 'sube', según qué movimiento se considera mejora.
    La TRM no va aquí: se consulta en vivo (ver cargarTRM).
    --------------------------------------------------------------------- */
-const REVISADO = '6 de diciembre de 2026';
+const REVISADO = '12 de diciembre de 2026';
 const INDICADORES = [
   {
-    nombre: 'Inflación anual', valor: '6,30 %', periodo: 'Octubre de 2026', detalle: 'Variación del IPC en 12 meses',
-    anterior: '6,29 %', comparado: 'septiembre', mejorSi: 'baja',
+    nombre: 'Inflación anual', valor: '6,62 %', periodo: 'Noviembre de 2026', detalle: 'Variación del IPC en 12 meses',
+    anterior: '6,30 %', comparado: 'octubre', mejorSi: 'baja',
     fuente: 'DANE', enlace: 'https://www.dane.gov.co/index.php/estadisticas-por-tema/precios-y-costos/indice-de-precios-al-consumidor-ipc'
   },
   {
