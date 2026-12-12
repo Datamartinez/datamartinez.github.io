@@ -17,6 +17,16 @@
    ===================================================================== */
 'use strict';
 
+// Estadísticas de visitas (Vercel Web Analytics, sin cookies). Solo en la dirección oficial;
+// requiere Analytics activado en el panel del proyecto en Vercel.
+if (location.hostname === 'datamartinez.vercel.app') {
+  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+  const va = document.createElement('script');
+  va.defer = true;
+  va.src = '/_vercel/insights/script.js';
+  document.head.appendChild(va);
+}
+
 /* =====================================================================
    PARTE A. CONTENIDO EDITABLE
    ===================================================================== */
@@ -624,7 +634,8 @@ function iniciarNavegacion() {
    Todas las cifras son simuladas. Cada gráfico define su título, la tabla
    de datos equivalente y la configuración.
    ------------------------------------------------------------------------------- */
-const CHART_URL = 'https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js';
+// Copia local de Chart.js 4.4.4 (paquete oficial de npm, hash verificado): no depende de un CDN externo
+const CHART_URL = 'assets/vendor/chart.umd.js';
 const COLOR = { azul: '#1D4ED8', teal: '#0D9488', navy: '#0B1220', texto: '#475569', rejilla: '#E2E8F0' };
 
 const DATOS = {
