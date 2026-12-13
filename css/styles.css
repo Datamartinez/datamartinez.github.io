@@ -834,6 +834,8 @@ input[type="range"]:hover::-webkit-slider-thumb { transform: scale(1.15); }
 .testimonio blockquote p { font-size: clamp(1.05rem, 1rem + .3vw, 1.2rem); font-weight: 500; line-height: 1.55; color: var(--ink); }
 .testimonio figcaption { margin-top: .85rem; font-size: var(--fs-s); font-weight: 600; color: var(--ink-2); }
 .testimonio cite { font-style: normal; color: var(--blue); }
+.testimonio cite a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); transition: text-decoration-color .2s; }
+.testimonio cite a:hover, .testimonio cite a:focus-visible { text-decoration-color: currentColor; }
 
 .is-ficha {
   display: flex;
