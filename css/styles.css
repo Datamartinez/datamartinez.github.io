@@ -855,6 +855,8 @@ input[type="range"]:hover::-webkit-slider-thumb { transform: scale(1.15); }
 .ficha div { padding-block: .7rem; border-top: 1px solid var(--on-navy-line); }
 .ficha div:first-child { padding-top: 0; border-top: 0; }
 .ficha dt { font-size: .75rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--on-navy-2); }
+.ficha__sitio { position: relative; z-index: 1; color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); transition: text-decoration-color .2s; }
+.ficha__sitio:hover, .ficha__sitio:focus-visible { text-decoration-color: currentColor; }
 .ficha dd { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .75rem; margin-top: .15rem; font-size: var(--fs-l); font-weight: 700; line-height: 1.35; }
 .ficha__live { display: inline-flex; align-items: center; gap: .45rem; font-family: var(--mono); font-size: .75rem; font-weight: 500; color: var(--teal-hi); }
 .ficha__live::before { content: ""; width: .5rem; height: .5rem; border-radius: 50%; background: var(--teal); box-shadow: 0 0 0 0 rgba(20, 184, 166, .6); animation: pulso 2.4s ease-out infinite; }
