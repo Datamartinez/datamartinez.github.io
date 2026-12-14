@@ -80,6 +80,8 @@ const SITIO = {
                nota = qué significa 100 % (por defecto "lo presupuestado");
                sinAlerta = true para no marcar en rojo las barras bajo 75 %
    informe:     { titulo, pasos: [...] } método de un entregable concreto
+   sitio:       URL del sitio web oficial del cliente. Ponla SIEMPRE en los proyectos
+               'profesional': el nombre del cliente en la ficha se vuelve un enlace a ella
    logo:        ruta del logo del cliente; se muestra sobre fondo blanco y
                siempre a la misma altura (--logo-alto en styles.css)
    metas:       { titulo, resumen, items: [['Plazo', 'Meta']] } metas propias del
@@ -90,6 +92,7 @@ const PROYECTOS = [
     nombre: 'Prospectiva y presupuesto 2027',
     estado: 'profesional',
     cliente: 'Ministerio Verdad y Vida',
+    sitio: 'https://mvv.org.co/',
     rol: 'Consultor financiero',
     periodo: '2026',
     enCurso: true,
@@ -149,6 +152,7 @@ const PROYECTOS = [
     nombre: 'Diagnóstico financiero y rumbo 2027',
     estado: 'profesional',
     cliente: 'Contaduría Albadan Duque',
+    sitio: 'https://albadanduque.co',
     rol: 'Consultor financiero',
     periodo: 'Noviembre 2026',
     // Solo porcentajes y múltiplos; sin nombres de los clientes de la firma
@@ -873,7 +877,10 @@ function fichaHTML(p) {
   const ind = p.indicadores;
   const pct = (v) => v.toLocaleString('es-CO', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' %';
   const logo = p.logo ? `<div class="ficha__logo"><img src="${esc(p.logo)}" alt="Logo de ${esc(p.cliente || p.nombre)}" width="245" height="180" loading="lazy"></div>` : '';
-  return `${logo}<dl class="ficha">${fila('Cliente', esc(p.cliente || ''))}${fila('Rol', esc(p.rol || ''))}${fila('Periodo', periodo)}</dl>
+  const cliente = p.cliente && p.sitio
+    ? `<a class="ficha__sitio" href="${esc(p.sitio)}" target="_blank" rel="noopener">${esc(p.cliente)}</a>`
+    : esc(p.cliente || '');
+  return `${logo}<dl class="ficha">${fila('Cliente', cliente)}${fila('Rol', esc(p.rol || ''))}${fila('Periodo', periodo)}</dl>
     ${ind ? `<figure class="ficha__barras">
       <figcaption>${esc(ind.titulo)}</figcaption>
       <dl>${ind.filas.map(([k, v]) => `<div${!ind.sinAlerta && v < 75 ? ' class="is-baja"' : ''}><dt>${esc(k)}</dt><dd><span class="ficha__pista"><span style="width:${Math.min(v, 100)}%"></span></span><b aria-hidden="true">${pct(v)}</b><span class="sr-only">${pct(v)}</span></dd></div>`).join('')}</dl>
@@ -1106,6 +1113,7 @@ function iniciarProyectos() {
   $('#rotulo-demos').hidden = !(profesionales.length && demos.length);
 
   $('#proyectos').addEventListener('click', (e) => {
+    if (e.target.closest('a[href^="http"]')) return;   // el enlace al sitio del cliente no abre el detalle
     const tarjeta = e.target.closest('.project');
     if (tarjeta) abrirDetalle(visibles[+tarjeta.dataset.i], $('.project__more', tarjeta));
   });
