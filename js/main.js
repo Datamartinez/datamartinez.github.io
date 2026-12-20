@@ -283,7 +283,7 @@ const SERVICIOS = [
    mejorSi: 'baja' o 'sube', según qué movimiento se considera mejora.
    La TRM no va aquí: se consulta en vivo (ver cargarTRM).
    --------------------------------------------------------------------- */
-const REVISADO = '12 de diciembre de 2026';
+const REVISADO = '19 de diciembre de 2026';
 const INDICADORES = [
   {
     nombre: 'Inflación anual', valor: '6,62 %', periodo: 'Noviembre de 2026', detalle: 'Variación del IPC en 12 meses',
@@ -291,8 +291,8 @@ const INDICADORES = [
     fuente: 'DANE', enlace: 'https://www.dane.gov.co/index.php/estadisticas-por-tema/precios-y-costos/indice-de-precios-al-consumidor-ipc'
   },
   {
-    nombre: 'Tasa de interés', valor: '12,25 %', periodo: 'Decisión del 30 de octubre de 2026', detalle: 'Tasa de política monetaria',
-    anterior: '12,25 %', comparado: 'la decisión de septiembre', mejorSi: 'baja',
+    nombre: 'Tasa de interés', valor: '12,50 %', periodo: 'Decisión del 18 de diciembre de 2026', detalle: 'Tasa de política monetaria',
+    anterior: '12,25 %', comparado: 'la decisión de octubre', mejorSi: 'baja',
     fuente: 'Banco de la República', enlace: 'https://www.banrep.gov.co/es/comunicados-junta'
   },
   {
